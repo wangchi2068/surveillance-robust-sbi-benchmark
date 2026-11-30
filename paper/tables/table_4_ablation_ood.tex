@@ -1,0 +1,23 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Two-by-two input $\times$ method decomposition and out-of-distribution (OOD) flag rates at calibration $q_{0.95}$ across $R_0$, Layer A ($R_1$--$R_4$), and held-out Layer B ($R_5$, $R_6$). Note $B_3$'s high sensitivity on $R_1/R_4$ ($96.0\%$) alongside blindness to $R_2$ ($3.0\%$) and $R_3$ ($3.0\%$).}
+\label{tab:ablation_ood}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.1cm} >{\raggedleft\arraybackslash}p{1.1cm} >{\raggedleft\arraybackslash}p{1.1cm} >{\raggedleft\arraybackslash}p{1.1cm}}
+\toprule
+Architecture / role & Input & $R_0$ $R_t^{14}$ WIS & LA $R_t^{14}$ WIS & LB $R_t^{14}$ WIS & OOD $R_0$ & OOD $R_2$ & OOD $R_5$ & OOD $R_6$ \\
+\midrule
+$A_1$ Likelihood (approx.) & Count-only & 0.0651 & 0.1480 & 0.2507 & -- & -- & -- & -- \\
+$A_2$ Naive NPE & Count-only & 0.0644 & 0.1489 & 0.2516 & -- & -- & -- & -- \\
+$A_3$ Generic RNPE & Count-only & 0.0633 & 0.1430 & 0.2397 & -- & -- & -- & -- \\
+$A_4$ Structured NPE & Count-only & 0.0777 & 0.0862 & 0.0996 & 1.0\% & 2.0\% & 2.0\% & 0.0\% \\
+$B_1$ Chain-Ladder + EpiEstim & Count + tri. & 0.1415 & 0.1339 & 0.1622 & -- & -- & -- & -- \\
+$B_2$ Triangle Lik.\ (approx.) & Count + tri. & 0.0710 & 0.0731 & 0.1140 & -- & -- & -- & -- \\
+$B_3$ Naive NPE-Tri (ref.\ critic) & Count + tri. & 0.0741 & 0.1439 & 0.1761 & 4.0\% & 3.0\% & 74.0\% & 98.0\% \\
+$B_4$ Generic RNPE-Tri & Count + tri. & 0.0789 & 0.1084 & 0.1218 & 4.0\% & 3.0\% & 74.0\% & 98.0\% \\
+$B_5$ Structured NPE-Tri & Count + tri. & 0.0716 & 0.0742 & 0.0931 & 0.0\% & 1.0\% & 1.0\% & 1.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}

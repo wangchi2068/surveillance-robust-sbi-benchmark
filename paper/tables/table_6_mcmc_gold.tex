@@ -1,0 +1,23 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Matched-likelihood custom 4-chain HMC baseline ($104$-D continuous-relaxation joint posterior with fixed $\rho=0.30$ and 4-knot delay interpolation, $S=400$ strided draws vs.\ $S=300$ for $B_1/B_2/B_5$) on the stratified 70-outbreak subset and 14 National DE RKI windows. On SYN70, $\max\hat{R} \le 1.05$ holds for $90.0\%$ of $\boldsymbol{\theta}$ ($88.6\%$ all 20 params; median $1.0213$, min ESS $24.1$, $8$ divergences); on RKI14, $100.0\%$ ($\boldsymbol{\theta}$) / $92.9\%$ (all 20; min ESS $40.0$, $0$ divergences; latent $\log I_t$ unmonitored). Uncontended single-thread benchmark ($n=3$): HMC $24.26$\,s vs.\ $B_5$ $15.23$\,ms ($1{,}593\times$ at 1 thread; $8.92$\,ms / $2{,}719\times$ at 6 threads), excluding $B_5$'s $1{,}305$\,s offline training. In-runner Speedup (run) divides each panel's runner HMC time by comparator time (\texttt{bat.} denotes batched $N=14$ evaluation). Per-regime SYN70 comparison appears in Table~S12.}
+\label{tab:mcmc_gold}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.25cm} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.05cm} >{\raggedleft\arraybackslash}p{1.35cm} >{\raggedleft\arraybackslash}p{1.2cm}}
+\toprule
+Method & Panel & $R_t^{84}$ WIS & $R_t^{14}$ WIS & $R_t^{14}$ C90 & $\mathrm{NC}_{21}$ lWIS & $\mathrm{NC}_{21}$ C90 & Latency & Speedup (run) \\
+\midrule
+$B_1$ Chain-Ladder & Syn-70 ($n=70$) & 0.1024 & 0.1384 & 86.2\% & 0.0973 & 85.4\% & 6.1\,ms & 7{,}884$\times$ \\
+$B_2$ Tri-Likelihood & Syn-70 ($n=70$) & 0.0599 & 0.0910 & 70.4\% & 0.0814 & 84.6\% & 43.4\,ms & 1{,}101$\times$ \\
+$B_5$ Structured NPE-Tri & Syn-70 ($n=70$) & 0.0553 & 0.0864 & 89.0\% & 0.0852 & 91.9\% & 8.8\,ms & 5{,}444$\times$ \\
+Custom Joint HMC ($104$-D) & Syn-70 ($n=70$) & 0.0583 & 0.0969 & 72.8\% & 0.0878 & 82.2\% & 47.74\,s & 1.0$\times$ \\
+\midrule
+$B_1$ Chain-Ladder & RKI DE ($N=14$) & 0.0433 & 0.0469 & 95.4\% & 0.0356 & 89.3\% & 7.8\,ms & 5{,}050$\times$ \\
+$B_2$ Tri-Likelihood & RKI DE ($N=14$) & 0.0391 & 0.0361 & 95.9\% & 0.0413 & 89.8\% & 34.1\,ms & 1{,}150$\times$ \\
+$B_5$ Structured NPE-Tri & RKI DE ($N=14$) & 0.0521 & 0.0461 & 100.0\% & 0.0359 & 98.5\% & 3.3\,ms (bat.) & 11{,}813$\times$ \\
+Custom Joint HMC ($104$-D) & RKI DE ($N=14$) & 0.0447 & 0.0490 & 94.4\% & 0.0372 & 83.2\% & 39.17\,s & 1.0$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}

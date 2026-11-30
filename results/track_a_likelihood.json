@@ -1,0 +1,257 @@
+{
+  "method": "A1_Likelihood_Spline",
+  "by_regime": {
+    "R0_WellSpecified": {
+      "n_outbreaks": 100,
+      "rt_full84_mae": 0.06700468969118745,
+      "rt_full84_bias": -0.01248343798736735,
+      "rt_full84_cov90": 0.8220238095238095,
+      "rt_full84_cov50": 0.44535714285714284,
+      "rt_full84_wis": 0.042854013712747684,
+      "rt_recent14_mae": 0.10396025633299266,
+      "rt_recent14_bias": -0.030350369629215765,
+      "rt_recent14_cov90": 0.8571428571428571,
+      "rt_recent14_cov50": 0.38,
+      "rt_recent14_wis": 0.06509856730199383,
+      "p_rt_gt1_brier": 0.06955188888888887,
+      "p_rt_gt1_ece": 0.08370000000000001,
+      "runtime_ms_per_outbreak": 169.5642510021571,
+      "runtime_ms_median": 169.3029000016395
+    },
+    "R1_DelayDrift": {
+      "n_outbreaks": 100,
+      "rt_full84_mae": 0.09327279836977788,
+      "rt_full84_bias": -0.05254200313343519,
+      "rt_full84_cov90": 0.7608333333333334,
+      "rt_full84_cov50": 0.4069047619047619,
+      "rt_full84_wis": 0.06930348091059284,
+      "rt_recent14_mae": 0.28111982871493035,
+      "rt_recent14_bias": -0.2664866970305598,
+      "rt_recent14_cov90": 0.3192857142857143,
+      "rt_recent14_cov50": 0.19214285714285714,
+      "rt_recent14_wis": 0.23645357274607193,
+      "p_rt_gt1_brier": 0.3422917777777778,
+      "p_rt_gt1_ece": 0.34640000000000004,
+      "runtime_ms_per_outbreak": 181.65147199993953,
+      "runtime_ms_median": 178.54640001314692
+    },
+    "R2_AscertainmentShift": {
+      "n_outbreaks": 100,
+      "rt_full84_mae": 0.0873450050408234,
+      "rt_full84_bias": -0.0487248716427035,
+      "rt_full84_cov90": 0.6282142857142857,
+      "rt_full84_cov50": 0.3003571428571429,
+      "rt_full84_wis": 0.059886837246672396,
+      "rt_recent14_mae": 0.09627900872496402,
+      "rt_recent14_bias": -0.011457160762427436,
+      "rt_recent14_cov90": 0.8221428571428572,
+      "rt_recent14_cov50": 0.46785714285714286,
+      "rt_recent14_wis": 0.06396132907494398,
+      "p_rt_gt1_brier": 0.06981711111111111,
+      "p_rt_gt1_ece": 0.05253333333333334,
+      "runtime_ms_per_outbreak": 186.28069000027608,
+      "runtime_ms_median": 185.55224998272024
+    },
+    "R3_WeekdayOverdisp": {
+      "n_outbreaks": 100,
+      "rt_full84_mae": 0.06086718653117776,
+      "rt_full84_bias": -0.00580356511026444,
+      "rt_full84_cov90": 0.8567857142857143,
+      "rt_full84_cov50": 0.5126190476190476,
+      "rt_full84_wis": 0.039161286953326165,
+      "rt_recent14_mae": 0.10156050616563903,
+      "rt_recent14_bias": -0.015643529375498698,
+      "rt_recent14_cov90": 0.8028571428571428,
+      "rt_recent14_cov50": 0.4357142857142857,
+      "rt_recent14_wis": 0.06515443829373435,
+      "p_rt_gt1_brier": 0.0823848888888889,
+      "p_rt_gt1_ece": 0.06793333333333328,
+      "runtime_ms_per_outbreak": 179.96819699706975,
+      "runtime_ms_median": 174.370849999832
+    },
+    "R4_CombinedStress": {
+      "n_outbreaks": 100,
+      "rt_full84_mae": 0.1230956041793246,
+      "rt_full84_bias": -0.0912129157426571,
+      "rt_full84_cov90": 0.5569047619047619,
+      "rt_full84_cov50": 0.2557142857142857,
+      "rt_full84_wis": 0.09009738091118145,
+      "rt_recent14_mae": 0.2801342608969008,
+      "rt_recent14_bias": -0.2599906325545215,
+      "rt_recent14_cov90": 0.2792857142857143,
+      "rt_recent14_cov50": 0.13071428571428573,
+      "rt_recent14_wis": 0.22631927459586726,
+      "p_rt_gt1_brier": 0.34012011111111107,
+      "p_rt_gt1_ece": 0.35496666666666665,
+      "runtime_ms_per_outbreak": 171.5149489993928,
+      "runtime_ms_median": 170.11179999099113
+    },
+    "R5_ShockBacklog": {
+      "n_outbreaks": 100,
+      "rt_full84_mae": 0.100601932321233,
+      "rt_full84_bias": -0.05811410982844673,
+      "rt_full84_cov90": 0.7323809523809524,
+      "rt_full84_cov50": 0.4023809523809524,
+      "rt_full84_wis": 0.07524113588612771,
+      "rt_recent14_mae": 0.3044006537383294,
+      "rt_recent14_bias": -0.27174646697784727,
+      "rt_recent14_cov90": 0.25857142857142856,
+      "rt_recent14_cov50": 0.1457142857142857,
+      "rt_recent14_wis": 0.257726935418861,
+      "p_rt_gt1_brier": 0.3532255555555555,
+      "p_rt_gt1_ece": 0.36246666666666666,
+      "runtime_ms_per_outbreak": 196.80458699760493,
+      "runtime_ms_median": 191.70224998379126
+    },
+    "R6_TransmissionMisspec": {
+      "n_outbreaks": 100,
+      "rt_full84_mae": 0.11948005718140256,
+      "rt_full84_bias": -0.04974605260140442,
+      "rt_full84_cov90": 0.5947619047619047,
+      "rt_full84_cov50": 0.2776190476190476,
+      "rt_full84_wis": 0.08874251025792859,
+      "rt_recent14_mae": 0.2942769937533145,
+      "rt_recent14_bias": -0.2528082390468695,
+      "rt_recent14_cov90": 0.3557142857142857,
+      "rt_recent14_cov50": 0.1692857142857143,
+      "rt_recent14_wis": 0.24369829137326268,
+      "p_rt_gt1_brier": 0.2863596666666666,
+      "p_rt_gt1_ece": 0.3080333333333334,
+      "runtime_ms_per_outbreak": 197.52038699865807,
+      "runtime_ms_median": 195.47055001021363
+    }
+  },
+  "by_layer": {
+    "WellSpecified": {
+      "n_outbreaks": 100,
+      "rt_full84_mae": 0.06700468969118745,
+      "rt_full84_bias": -0.01248343798736735,
+      "rt_full84_cov90": 0.8220238095238095,
+      "rt_full84_cov50": 0.44535714285714284,
+      "rt_full84_wis": 0.042854013712747684,
+      "rt_recent14_mae": 0.10396025633299266,
+      "rt_recent14_bias": -0.030350369629215765,
+      "rt_recent14_cov90": 0.8571428571428571,
+      "rt_recent14_cov50": 0.38,
+      "rt_recent14_wis": 0.06509856730199383,
+      "p_rt_gt1_brier": 0.06955188888888887,
+      "p_rt_gt1_ece": 0.08370000000000001,
+      "runtime_ms_per_outbreak": 169.5642510021571,
+      "runtime_ms_median": 169.3029000016395
+    },
+    "LayerA_InFamily": {
+      "n_outbreaks": 400,
+      "rt_full84_mae": 0.0911451485302759,
+      "rt_full84_bias": -0.049570838907265054,
+      "rt_full84_cov90": 0.7006845238095238,
+      "rt_full84_cov50": 0.36889880952380955,
+      "rt_full84_wis": 0.06461224650544321,
+      "rt_recent14_mae": 0.18977340112560853,
+      "rt_recent14_bias": -0.13839450493075187,
+      "rt_recent14_cov90": 0.5558928571428572,
+      "rt_recent14_cov50": 0.30660714285714286,
+      "rt_recent14_wis": 0.14797215367765437,
+      "p_rt_gt1_brier": 0.20865347222222222,
+      "p_rt_gt1_ece": 0.19617500000000002,
+      "runtime_ms_per_outbreak": 179.85382699916954,
+      "runtime_ms_median": 177.9205499915406
+    },
+    "LayerB_HeldOut": {
+      "n_outbreaks": 200,
+      "rt_full84_mae": 0.11004099475131777,
+      "rt_full84_bias": -0.053930081214925575,
+      "rt_full84_cov90": 0.6635714285714286,
+      "rt_full84_cov50": 0.34,
+      "rt_full84_wis": 0.08199182307202815,
+      "rt_recent14_mae": 0.299338823745822,
+      "rt_recent14_bias": -0.2622773530123584,
+      "rt_recent14_cov90": 0.30714285714285716,
+      "rt_recent14_cov50": 0.1575,
+      "rt_recent14_wis": 0.2507126133960618,
+      "p_rt_gt1_brier": 0.3197926111111111,
+      "p_rt_gt1_ece": 0.33025000000000004,
+      "runtime_ms_per_outbreak": 197.1624869981315,
+      "runtime_ms_median": 193.58530003228225
+    }
+  },
+  "OVERALL": {
+    "n_outbreaks": 700,
+    "rt_full84_mae": 0.09309532475927523,
+    "rt_full84_bias": -0.04551813657803982,
+    "rt_full84_cov90": 0.7074149659863945,
+    "rt_full84_cov50": 0.3715646258503401,
+    "rt_full84_wis": 0.06646952083979668,
+    "rt_recent14_mae": 0.20881878690386724,
+    "rt_recent14_bias": -0.15835472791099142,
+    "rt_recent14_cov90": 0.5278571428571428,
+    "rt_recent14_cov50": 0.27448979591836736,
+    "rt_recent14_wis": 0.165487486972105,
+    "p_rt_gt1_brier": 0.22053585714285712,
+    "p_rt_gt1_ece": 0.20103333333333334,
+    "runtime_ms_per_outbreak": 183.32921899929974,
+    "runtime_ms_median": 179.56754998886026
+  },
+  "ess_diagnostics": {
+    "overall": {
+      "ess_median": 424.8548093668548,
+      "ess_p10": 166.04777702442527,
+      "ess_min": 45.03282300457614,
+      "ess_mean": 374.87417877530635
+    },
+    "by_regime": {
+      "R0_WellSpecified": {
+        "ess_median": 426.15550397669966,
+        "ess_p10": 148.60150051737435,
+        "ess_min": 49.846491863564694,
+        "ess_mean": 358.0788244593112
+      },
+      "R1_DelayDrift": {
+        "ess_median": 378.01399542738113,
+        "ess_p10": 121.04725774100636,
+        "ess_min": 47.999218415353,
+        "ess_mean": 347.04462554972406
+      },
+      "R2_AscertainmentShift": {
+        "ess_median": 425.229288555517,
+        "ess_p10": 194.40442913669932,
+        "ess_min": 59.265184836539994,
+        "ess_mean": 383.80688149631055
+      },
+      "R3_WeekdayOverdisp": {
+        "ess_median": 469.4503091138133,
+        "ess_p10": 182.07411366147335,
+        "ess_min": 55.74109167518919,
+        "ess_mean": 393.6005481374367
+      },
+      "R4_CombinedStress": {
+        "ess_median": 424.38999443449995,
+        "ess_p10": 154.3536230739397,
+        "ess_min": 62.98741363869958,
+        "ess_mean": 375.64755748192
+      },
+      "R5_ShockBacklog": {
+        "ess_median": 357.39933616375237,
+        "ess_p10": 144.07826949791917,
+        "ess_min": 45.03282300457614,
+        "ess_mean": 335.2526929014483
+      },
+      "R6_TransmissionMisspec": {
+        "ess_median": 481.9548889635314,
+        "ess_p10": 230.33245520376417,
+        "ess_min": 162.38968141790812,
+        "ess_mean": 430.6881214009939
+      }
+    }
+  },
+  "config": {
+    "seed": 20261211,
+    "m_proposals": 800,
+    "s_samples": 300,
+    "student_df": 5.0,
+    "rho": 0.3,
+    "phi_obs": 60.0,
+    "delay_mean": 3.5,
+    "delay_sd": 1.9,
+    "total_wall_seconds": 128.4034978999989
+  }
+}

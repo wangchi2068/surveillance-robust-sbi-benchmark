@@ -1,0 +1,6 @@
+{
+  "source_url": "https://raw.githubusercontent.com/KITmetricslab/hospitalization-nowcast-hub/main/data-truth/COVID-19/COVID-19_hospitalizations_preprocessed.csv",
+  "local_path": "real_data/raw/COVID-19_hospitalizations_preprocessed.csv",
+  "size_bytes": 29710859,
+  "sha256": "c26b9fb2d97c06752b34a3296702e3ddae859c9152f8d0e0c2afcb7ae884d14b"
+}

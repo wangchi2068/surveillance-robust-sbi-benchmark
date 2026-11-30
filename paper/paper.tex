@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifXeTeX\else
+  \PackageError{t2-paper}{XeLaTeX is required}{Compile with xelatex.}
+\fi
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[a4paper, margin=0.92in]{geometry}
+\usepackage{setspace}
+\setstretch{1.10}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,unicode=true]{hyperref}
+\urlstyle{same}
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  textfont=normalfont,
+  justification=justified,
+  singlelinecheck=true,
+  skip=5pt
+}
+\setlength{\emergencystretch}{3em}
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{8}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.72}
+
+\title{\textbf{Surveillance-Structured Robust Simulation-Based Inference and a Known-Truth Benchmark for Real-Time Epidemic Nowcasting and Reproduction-Number Estimation}}
+
+\author{
+  Anonymous Author(s)\thanks{Double-blind review manuscript. Full author details, institutional affiliation, and correspondence will be inserted upon acceptance.}\\
+  \small Reproducible Infectious-Disease Methodology Study
+}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusions}
+
+\FloatBarrier
+\section*{Declarations and Reproducibility}
+\begin{description}[leftmargin=1.2em,style=unboxed]
+  \item[Pre-RKI Benchmark Freeze Provenance:] The synthetic benchmark suite (\nolinkurl{benchmark/frozen_suite_700.npz}, seed \texttt{20261201},\\SHA-256 {\small\texttt{48f32713abb3b59136297e62d2ac22159df949ffede80f210262a89daa266426}})\\and all neural posterior checkpoints ($A_2$--$A_4$, $B_3$--$B_5$) were generated, calibrated, and frozen strictly prior to empirical German RKI evaluation, enforcing zero real-data leakage.
+  \item[Data and Code Availability:] German COVID-19 hospitalization reporting triangles are redistributed under their upstream public license from the pinned KITmetricslab/RKI repository (\nolinkurl{real_data/raw/COVID-19_hospitalizations_preprocessed.csv}, SHA-256 verified in \nolinkurl{real_data/data_manifest.json}). All simulator modules, trained checkpoints, HMC and likelihood comparators, ablation scripts, figure/table builders, and one-command verification checks (\texttt{reproduce.py}) are contained in the study archive.
+  \item[Supplementary Material:] Full per-regime scoreboards (Tables~S1--S2), RKI vintage audit curves and paired contrasts (Tables~S3--S4), neural architecture specs and conformal calibration ablations (Tables~S5--S7), the 2$\times$2 encoder-versus-nuisance ablation (Table~S8), the 12-point Gaussian-prior ZCA-RNPE sweep (Table~S9), RKI National DE bootstrap CIs plus cluster-robust $I_0\ge 15$ state sensitivity (Table~S10), controlled adversarial RKI perturbation replay plus OOD error correlations (Table~S11), and per-regime custom HMC comparisons (Table~S12) are provided in the accompanying Supplementary Material (\texttt{supplementary.pdf}).
+  \item[Author Contributions:] Conceived the benchmark design, implemented all inference engines and MCMC comparators, executed synthetic and RKI evaluations, and drafted and verified the manuscript.
+  \item[Competing Interests and Funding:] The author(s) declare no competing financial or non-financial interests. No external commercial funding supported this methodological study.
+\end{description}
+
+\FloatBarrier
+\clearpage
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

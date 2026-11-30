@@ -1,0 +1,269 @@
+{
+  "national_panel": {
+    "n_windows": 14,
+    "non_overlapping": true,
+    "stride_days": 84,
+    "min_followup_days": 112,
+    "as_of_dates": [
+      "2021-09-03",
+      "2021-11-26",
+      "2022-02-18",
+      "2022-05-13",
+      "2022-08-05",
+      "2022-10-28",
+      "2023-01-20",
+      "2023-04-14",
+      "2023-07-07",
+      "2023-09-29",
+      "2023-12-22",
+      "2024-03-15",
+      "2024-06-07",
+      "2024-08-30"
+    ],
+    "y_obs_day0_range": [
+      37.0,
+      1494.0
+    ],
+    "recent14_comp_vs_21d_range": [
+      0.6641172766685486,
+      0.8947368264198303
+    ],
+    "recent14_comp_vs_all_range": [
+      0.5957974195480347,
+      0.8650051951408386
+    ],
+    "retro_rt_range": [
+      0.6665903925895691,
+      1.3889933824539185
+    ],
+    "rki_empirical_delay_shape": {
+      "n_mature_de_days": 1192,
+      "lag0_median": 0.3051999748591062,
+      "lag0_p90": 0.43352102102102114,
+      "lag0_1_cum_median": 0.5074195819598628,
+      "lag0_3_cum_median": 0.7110883797054011,
+      "lag0_7_cum_median": 0.8834963915813631
+    }
+  },
+  "states_panel": {
+    "n_windows": 128,
+    "n_states": 16,
+    "n_waves": 8,
+    "states": [
+      "DE-BB",
+      "DE-BE",
+      "DE-BW",
+      "DE-BY",
+      "DE-HB",
+      "DE-HE",
+      "DE-HH",
+      "DE-MV",
+      "DE-NI",
+      "DE-NW",
+      "DE-RP",
+      "DE-SH",
+      "DE-SL",
+      "DE-SN",
+      "DE-ST",
+      "DE-TH"
+    ],
+    "wave_dates": [
+      "2021-11-19",
+      "2022-03-11",
+      "2022-07-08",
+      "2022-10-28",
+      "2023-03-10",
+      "2023-11-24",
+      "2024-03-22",
+      "2024-08-30"
+    ],
+    "y_obs_day0_range": [
+      0.0,
+      440.0
+    ],
+    "n_day0_lt_4_5": 24,
+    "frac_day0_lt_4_5": 0.1875,
+    "n_init7_lt_4_5": 18,
+    "frac_init7_lt_4_5": 0.140625,
+    "n_day0_lt_15": 52,
+    "n_mean_lt_10": 31,
+    "out_of_support_windows": [
+      {
+        "location": "DE-BB",
+        "wave_date": "2021-11-19",
+        "y_obs_day0": 3.0,
+        "y_obs_init7_mean": 3.2857143878936768,
+        "y_obs_mean": 10.345237731933594
+      },
+      {
+        "location": "DE-BB",
+        "wave_date": "2022-07-08",
+        "y_obs_day0": 3.0,
+        "y_obs_init7_mean": 20.85714340209961,
+        "y_obs_mean": 17.0
+      },
+      {
+        "location": "DE-BB",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 1.0,
+        "y_obs_init7_mean": 2.0,
+        "y_obs_mean": 4.726190567016602
+      },
+      {
+        "location": "DE-BE",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 0.0,
+        "y_obs_init7_mean": 0.7142857313156128,
+        "y_obs_mean": 6.357142925262451
+      },
+      {
+        "location": "DE-BW",
+        "wave_date": "2023-11-24",
+        "y_obs_day0": 4.0,
+        "y_obs_init7_mean": 16.14285659790039,
+        "y_obs_mean": 47.654762268066406
+      },
+      {
+        "location": "DE-BW",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 4.0,
+        "y_obs_init7_mean": 7.142857074737549,
+        "y_obs_mean": 13.976190567016602
+      },
+      {
+        "location": "DE-HB",
+        "wave_date": "2022-07-08",
+        "y_obs_day0": 0.0,
+        "y_obs_init7_mean": 2.2857143878936768,
+        "y_obs_mean": 1.6904761791229248
+      },
+      {
+        "location": "DE-HB",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 1.0,
+        "y_obs_init7_mean": 1.0,
+        "y_obs_mean": 2.9285714626312256
+      },
+      {
+        "location": "DE-HH",
+        "wave_date": "2022-07-08",
+        "y_obs_day0": 3.0,
+        "y_obs_init7_mean": 17.14285659790039,
+        "y_obs_mean": 10.297618865966797
+      },
+      {
+        "location": "DE-HH",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 2.0,
+        "y_obs_init7_mean": 2.857142925262451,
+        "y_obs_mean": 7.0
+      },
+      {
+        "location": "DE-MV",
+        "wave_date": "2023-11-24",
+        "y_obs_day0": 2.0,
+        "y_obs_init7_mean": 6.714285850524902,
+        "y_obs_mean": 20.58333396911621
+      },
+      {
+        "location": "DE-MV",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 1.0,
+        "y_obs_init7_mean": 1.5714285373687744,
+        "y_obs_mean": 3.4761905670166016
+      },
+      {
+        "location": "DE-RP",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 4.0,
+        "y_obs_init7_mean": 3.5714285373687744,
+        "y_obs_mean": 9.380952835083008
+      },
+      {
+        "location": "DE-SH",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 1.0,
+        "y_obs_init7_mean": 2.5714285373687744,
+        "y_obs_mean": 10.535714149475098
+      },
+      {
+        "location": "DE-SL",
+        "wave_date": "2022-03-11",
+        "y_obs_day0": 4.0,
+        "y_obs_init7_mean": 7.142857074737549,
+        "y_obs_mean": 7.1785712242126465
+      },
+      {
+        "location": "DE-SL",
+        "wave_date": "2022-07-08",
+        "y_obs_day0": 0.0,
+        "y_obs_init7_mean": 8.428571701049805,
+        "y_obs_mean": 7.345238208770752
+      },
+      {
+        "location": "DE-SL",
+        "wave_date": "2023-11-24",
+        "y_obs_day0": 1.0,
+        "y_obs_init7_mean": 1.7142857313156128,
+        "y_obs_mean": 8.059523582458496
+      },
+      {
+        "location": "DE-SL",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 0.0,
+        "y_obs_init7_mean": 1.1428571939468384,
+        "y_obs_mean": 1.3452380895614624
+      },
+      {
+        "location": "DE-SN",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 2.0,
+        "y_obs_init7_mean": 1.0,
+        "y_obs_mean": 4.226190567016602
+      },
+      {
+        "location": "DE-ST",
+        "wave_date": "2021-11-19",
+        "y_obs_day0": 2.0,
+        "y_obs_init7_mean": 2.142857074737549,
+        "y_obs_mean": 14.190476417541504
+      },
+      {
+        "location": "DE-ST",
+        "wave_date": "2023-11-24",
+        "y_obs_day0": 4.0,
+        "y_obs_init7_mean": 4.857142925262451,
+        "y_obs_mean": 23.071428298950195
+      },
+      {
+        "location": "DE-ST",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 0.0,
+        "y_obs_init7_mean": 0.8571428656578064,
+        "y_obs_mean": 4.773809432983398
+      },
+      {
+        "location": "DE-TH",
+        "wave_date": "2021-11-19",
+        "y_obs_day0": 4.0,
+        "y_obs_init7_mean": 6.285714149475098,
+        "y_obs_mean": 28.880952835083008
+      },
+      {
+        "location": "DE-TH",
+        "wave_date": "2024-08-30",
+        "y_obs_day0": 1.0,
+        "y_obs_init7_mean": 2.0,
+        "y_obs_mean": 3.607142925262451
+      }
+    ],
+    "recent14_comp_vs_21d_range": [
+      0.41848233342170715,
+      1.0
+    ],
+    "recent14_comp_vs_all_range": [
+      0.3335329294204712,
+      1.0
+    ]
+  }
+}

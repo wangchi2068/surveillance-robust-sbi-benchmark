@@ -1,0 +1,16 @@
+\begin{table}[!htbp]\centering\scriptsize\setlength{\tabcolsep}{2.8pt}
+\caption{Summary of simulator, flow architecture, and split-conformal calibration hyperparameters ($N_{\mathrm{train}}=35{,}000$, $N_{\mathrm{val}}=3{,}000$, $N_{\mathrm{cal}}=1{,}500$), read directly from saved calibration metadata.}
+\label{tab:s7_meta}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.65cm}}
+\toprule
+Component & Specification & Value / Range & Verification / Notes \\
+\midrule
+B-spline basis & Clamped degree-3 & 6 basis cols & Partition of unity on $[0,83]$ \\
+Triangle features $\boldsymbol{\tau}$ & Scale-invariant & 26 dims & $\hat{F}_{0..13}$, delay shift, 7d profile \\
+Track A flow ($A_2$--$A_4$) & 6-layer affine coupling & hidden 128 & 8D standardized logit-$\boldsymbol{\theta}$ \\
+Track B joint flows ($B_3$--$B_5$) & 8-layer orthog.\ affine & hidden 160 / 176 & Factorized $p(\boldsymbol{\theta}\mid \mathbf{h}) p(\mathbf{z}_{\mathrm{comp}}\mid \cdot)$ \\
+Split-conformal $\kappa_t$ ($A_4$) & $N_{\mathrm{cal}}=1{,}500$, 90\% & mean $1.037$ / $1.047$ & Raw cal.\ cov.\ $88.6\%$ (84d) / $88.2\%$ (14d) \\
+Split-conformal ($\alpha_\theta, \alpha_z, \delta_z$) ($B_5$) & $N_{\mathrm{cal}}=1{,}500$, 90\% & $\gamma_{R_t} = 1.040$, $\alpha_z \in [1.00, 1.00]$, $\delta_z=0.0$ & Raw cal.\ $88.4\%$ / $93.8\%$; GenVal $89.9\%$ $R_t^{84}$, $88.8\%$ $R_t^{14}$, $93.5\%$ NC \\
+\bottomrule
+\end{tabular}
+\end{table}

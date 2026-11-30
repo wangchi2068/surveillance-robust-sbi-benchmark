@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Two-layer frozen benchmark taxonomy ($N = 700$ outbreaks; 100 per regime, SHA-256 verified). Layer A lies within the smooth nuisance family marginalized during structured NPE training; Layer B (HO = held-out) is strictly excluded from all training and calibration sets.}
+\label{tab:benchmark_design}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{3.65cm} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{2.75cm} >{\raggedleft\arraybackslash}p{0.95cm}}
+\toprule
+Regime & Split & Delay / transmission process & Ascertainment $\rho_t$ & Noise / backlog & Acc.\,(\%) \\
+\midrule
+\texttt{R0\_WellSpec} & Reference & Stationary Gamma(3.5, 1.9d) & Constant 0.30 & None ($\phi=60$) & 94.4 \\
+\texttt{R1\_DelayDrift} & Layer A & Logistic drift $2.5 \to 7.5$\,d & Constant 0.30 & None ($\phi=60$) & 90.4 \\
+\texttt{R2\_AscertShift} & Layer A & Stationary Gamma(3.5, 1.9d) & Drop $0.42 \to 0.15$ & None ($\phi=60$) & 89.6 \\
+\texttt{R3\_WeekdayOD} & Layer A & Stationary Gamma(3.5, 1.9d) & Constant 0.30 & 7d profile; $\phi=10$ & 86.4 \\
+\texttt{R4\_Combined} & Layer A & Logistic drift $2.5 \to 7.5$\,d & Drop $0.42 \to 0.15$ & 7d profile; $\phi=10$ & 88.0 \\
+\texttt{R5\_ShockBacklog} & Layer B (HO) & Step jump $3.0 \to 8.5$\,d ($t_s\!\in\![48,72]$) & Constant 0.30 & Two 3d freezes; $\phi=12$ & 84.8 \\
+\texttt{R6\_TransMisspec} & Layer B (HO) & Drift $3.0 \to 6.0$\,d + GI(6.8, 3.6d) & Constant 0.30 & 7d profile; $\phi=15$ & 92.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

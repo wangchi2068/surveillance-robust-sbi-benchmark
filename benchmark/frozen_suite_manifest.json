@@ -1,0 +1,59 @@
+{
+  "seed": 20261201,
+  "n_per_regime": 100,
+  "n_total": 700,
+  "T_horizon": 84,
+  "delay_max": 21,
+  "npz_path": "benchmark/frozen_suite_700.npz",
+  "sha256": "48f32713abb3b59136297e62d2ac22159df949ffede80f210262a89daa266426",
+  "acceptance_rates": {
+    "R0_WellSpecified": 0.944,
+    "R1_DelayDrift": 0.904,
+    "R2_AscertainmentShift": 0.896,
+    "R3_WeekdayOverdisp": 0.864,
+    "R4_CombinedStress": 0.88,
+    "R5_ShockBacklog": 0.848,
+    "R6_TransmissionMisspec": 0.928
+  },
+  "summary_stats": {
+    "y_obs_day0_quantiles": [
+      5.0,
+      25.0,
+      118.5,
+      568.0,
+      3273.0499999999984
+    ],
+    "y_obs_max_quantiles": [
+      16.0,
+      87.0,
+      719.5,
+      5326.75,
+      95924.99999999988
+    ],
+    "Rt_true_quantiles": [
+      0.4909233465790749,
+      0.7443794757127762,
+      0.9730324149131775,
+      1.2220612466335297,
+      1.6557029902935025
+    ],
+    "frac_Rt_start_below_1": 0.52,
+    "frac_Rt_recent_gt_1": 0.4642857142857143,
+    "I_total_quantiles": [
+      662.35,
+      5580.25,
+      52241.0,
+      516188.75,
+      8179765.949999976
+    ]
+  },
+  "regime_counts": {
+    "R0_WellSpecified": 100,
+    "R1_DelayDrift": 100,
+    "R2_AscertainmentShift": 100,
+    "R3_WeekdayOverdisp": 100,
+    "R4_CombinedStress": 100,
+    "R5_ShockBacklog": 100,
+    "R6_TransmissionMisspec": 100
+  }
+}
