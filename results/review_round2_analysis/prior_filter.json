@@ -1,0 +1,39 @@
+{
+  "n_draws": 120000,
+  "acceptance_rate": 0.8693833333333333,
+  "accepted": {
+    "n": 104326,
+    "mean_log_Rt": -0.06820617706855814,
+    "frac_Rt0_below_1": 0.522094204704484,
+    "frac_Rrecent_above_1": 0.44644671510457606,
+    "median_log_I0": 6.009142111373345
+  },
+  "rejected": {
+    "n": 15674,
+    "mean_log_Rt": 0.5646295585976823,
+    "frac_Rt0_below_1": 0.18655097613882862,
+    "frac_Rrecent_above_1": 0.9276508868189358,
+    "median_log_I0": 7.192184980663743
+  },
+  "all_proposed": {
+    "n": 120000,
+    "mean_log_Rt": 0.014452717271713959,
+    "frac_Rt0_below_1": 0.4782666666666667,
+    "frac_Rrecent_above_1": 0.5093,
+    "median_log_I0": 6.1577715992748105
+  },
+  "acceptance_by_mean_logRt_tercile": [
+    0.9798,
+    0.999525,
+    0.628825
+  ],
+  "acceptance_by_logI0_tercile": [
+    0.912975,
+    0.88315,
+    0.812025
+  ],
+  "reject_reason_total_below_200": 0.006883333333333333,
+  "reject_reason_peak_above_cap_or_overflow": 0.12373333333333333,
+  "seed": 20261201,
+  "note": "Rejected draws are sorted by mean log R_t and by log I_0; acceptance is conditional on the same prior."
+}

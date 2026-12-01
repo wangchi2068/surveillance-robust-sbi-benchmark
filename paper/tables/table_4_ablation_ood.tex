@@ -1,11 +1,11 @@
 \begin{table}[!htbp]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\setlength{\tabcolsep}{0.8pt}
 \renewcommand{\arraystretch}{1.12}
-\caption{Two-by-two input $\times$ method decomposition and out-of-distribution (OOD) flag rates at calibration $q_{0.95}$ across $R_0$, Layer A ($R_1$--$R_4$), and held-out Layer B ($R_5$, $R_6$). Note $B_3$'s high sensitivity on $R_1/R_4$ ($96.0\%$) alongside blindness to $R_2$ ($3.0\%$) and $R_3$ ($3.0\%$).}
+\caption{Nine-model comparison by input stream (count-only versus count plus triangle) and method class, with out-of-distribution (OOD) flag rates at calibration $q_{0.95}$ across $R_0$, Layer A ($R_1$--$R_4$), and held-out Layer B ($R_5$, $R_6$). Note $B_3$'s high sensitivity on $R_1/R_4$ ($96.0\%$) alongside blindness to $R_2$ ($3.0\%$) and $R_3$ ($3.0\%$).}
 \label{tab:ablation_ood}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.1cm} >{\raggedleft\arraybackslash}p{1.1cm} >{\raggedleft\arraybackslash}p{1.1cm} >{\raggedleft\arraybackslash}p{1.1cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.70cm} >{\raggedright\arraybackslash}p{1.80cm} >{\raggedleft\arraybackslash}p{1.30cm} >{\raggedleft\arraybackslash}p{1.30cm} >{\raggedleft\arraybackslash}p{1.30cm} >{\raggedleft\arraybackslash}p{1.30cm} >{\raggedleft\arraybackslash}p{1.30cm} >{\raggedleft\arraybackslash}p{1.30cm} >{\raggedleft\arraybackslash}p{1.30cm}}
 \toprule
 Architecture / role & Input & $R_0$ $R_t^{14}$ WIS & LA $R_t^{14}$ WIS & LB $R_t^{14}$ WIS & OOD $R_0$ & OOD $R_2$ & OOD $R_5$ & OOD $R_6$ \\
 \midrule

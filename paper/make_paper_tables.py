@@ -13,11 +13,11 @@ sys.dont_write_bytecode = True
 import numpy as np
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
-STUDY_DIR = os.path.dirname(THIS_DIR)
+STUDY_DIR = os.environ.get("SBI_REPO", os.path.dirname(THIS_DIR))  # revision: results root is configurable
 RES_DIR = os.path.join(STUDY_DIR, "results")
 BENCH_DIR = os.path.join(STUDY_DIR, "benchmark")
 REAL_DIR = os.path.join(STUDY_DIR, "real_data")
-TAB_DIR = os.path.join(THIS_DIR, "tables")
+TAB_DIR = os.environ.get("TAB_OUT", os.path.join(THIS_DIR, "tables"))
 os.makedirs(TAB_DIR, exist_ok=True)
 
 
@@ -43,6 +43,30 @@ def fmt_int_math(n: int) -> str:
 
 
 def write_tex(name: str, content: str) -> None:
+    import re as _re
+
+    # revision: tables use \footnotesize (never \scriptsize); tighten column padding so they fit the text width
+    content = _re.sub(
+        r"\\setlength\{\\tabcolsep\}\{([0-9.]+)pt\}",
+        lambda m: "\\setlength{\\tabcolsep}{%.1fpt}" % max(0.8, float(m.group(1)) - 1.0),
+        content,
+    )
+    if "p{" in content:  # fixed-width columns: minimal padding
+        content = _re.sub(r"\\setlength\{\\tabcolsep\}\{[0-9.]+pt\}", "\\\\setlength{\\\\tabcolsep}{0.8pt}", content)
+    m_spec = _re.search(r"\\begin\{tabular\}\{(.*)\}\n", content)
+    if m_spec and "p{" in m_spec.group(1):
+        widths = [float(w) for w in _re.findall(r"p\{([0-9.]+)cm\}", m_spec.group(1))]
+        bumped = [max(w, 1.3) for w in widths]  # header words must fit their column
+        narrow = sum(w for w in bumped if w < 1.4)
+        wide = sum(w for w in bumped if w >= 1.4)
+        f_scale = min(1.0, (15.6 - narrow) / wide) if wide else 1.0
+        it = iter(bumped)
+        new_spec = _re.sub(
+            r"p\{([0-9.]+)cm\}",
+            lambda m: "p{%.2fcm}" % ((lambda w: w if w < 1.4 else w * f_scale)(next(it))),
+            m_spec.group(1),
+        )
+        content = content.replace(m_spec.group(1), new_spec, 1)
     p = os.path.join(TAB_DIR, name)
     with open(p, "w", encoding="utf-8") as f:
         f.write(content.rstrip() + "\n")
@@ -66,10 +90,10 @@ def make_table_1(manifest: dict) -> None:
     lines = [
         "\\begin{table}[!htbp]",
         "\\centering",
-        "\\scriptsize",
+        "\\footnotesize",
         "\\setlength{\\tabcolsep}{3.0pt}",
         "\\renewcommand{\\arraystretch}{1.12}",
-        "\\caption{Two-layer frozen benchmark taxonomy ($N = 700$ outbreaks; 100 per regime, SHA-256 verified). Layer A lies within the smooth nuisance family marginalized during structured NPE training; Layer B (HO = held-out) is strictly excluded from all training and calibration sets.}",
+        "\\caption{Two-layer frozen benchmark taxonomy ($N = 700$ outbreaks; 100 per regime, SHA-256 verified). Layer A regimes are instances of the smooth nuisance families sampled by the generator that trains the structured NPEs; Layer B (HO = held out of training and calibration) was designed by the same authors and is not independent of that design.}",
         "\\label{tab:benchmark_design}",
         "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{2.65cm} >{\\raggedright\\arraybackslash}p{1.65cm} >{\\raggedright\\arraybackslash}p{3.65cm} >{\\raggedright\\arraybackslash}p{2.25cm} >{\\raggedright\\arraybackslash}p{2.75cm} >{\\raggedleft\\arraybackslash}p{0.95cm}}",
         "\\toprule",
@@ -92,7 +116,7 @@ def make_table_2_track_a(models: dict) -> None:
     lines = [
         "\\begin{table}[!htbp]",
         "\\centering",
-        "\\scriptsize",
+        "\\footnotesize",
         "\\setlength{\\tabcolsep}{2.6pt}",
         "\\renewcommand{\\arraystretch}{1.12}",
         "\\caption{Track A (Count-Only $y_{\\mathrm{obs}}$) reproduction-number accuracy, empirical 90\\% coverage, proper 11-interval WIS, $P(R_{\\mathrm{recent}}>1)$ Brier score, and single-outbreak latency across the frozen 700-outbreak benchmark ($S=300$ posterior draws per outbreak). Boldface marks the column optimum within each subset (lowest error/WIS/Brier; coverage closest to $90.0\\%$ at displayed precision). Outbreak-level coverage Monte Carlo standard errors satisfy $\\mathrm{SE}\\le 3.0\\text{\\,pp}$ ($n=100$), $\\le 1.5\\text{\\,pp}$ ($n=400$), $\\le 2.1\\text{\\,pp}$ ($n=200$), and $\\le 1.1\\text{\\,pp}$ ($n=700$).}",
@@ -147,10 +171,10 @@ def make_table_3_track_b(models: dict) -> None:
     lines = [
         "\\begin{table}[!htbp]",
         "\\centering",
-        "\\scriptsize",
+        "\\footnotesize",
         "\\setlength{\\tabcolsep}{2.0pt}",
         "\\renewcommand{\\arraystretch}{1.12}",
-        "\\caption{Track B (Count + Reporting Triangle) joint recent-14d $R_t$ estimation, finalized-count nowcasting ($Y_{\\mathrm{final},70:83}$), and single-outbreak latency across the frozen 700-outbreak benchmark ($S=300$ draws per outbreak). Boldface marks the column optimum within each subset (lowest error/WIS/Brier; coverage closest to $90.0\\%$ at displayed precision; conservative outbreak-level coverage $\\mathrm{SE}\\le 3.0\\text{\\,pp}$ at $n=100$).}",
+        "\\caption{Track B (Count + Reporting Triangle) joint recent-14d $R_t$ estimation, finalized-count nowcasting ($Y_{\\mathrm{final},70:83}$), and single-outbreak latency across the frozen 700-outbreak benchmark ($S=300$ draws per outbreak). Boldface follows the convention of Table~\\ref{tab:track_a_main}; the coverage Monte Carlo standard error is at most $3.0\\text{\\,pp}$ at $n=100$.}",
         "\\label{tab:track_b_main}",
         "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{3.15cm} >{\\raggedright\\arraybackslash}p{1.85cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.15cm} >{\\raggedleft\\arraybackslash}p{1.0cm} >{\\raggedleft\\arraybackslash}p{1.0cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.15cm} >{\\raggedleft\\arraybackslash}p{1.05cm}}",
         "\\toprule",
@@ -197,10 +221,10 @@ def make_table_4_ablation_ood(models: dict) -> None:
     lines = [
         "\\begin{table}[!htbp]",
         "\\centering",
-        "\\scriptsize",
+        "\\footnotesize",
         "\\setlength{\\tabcolsep}{3.0pt}",
         "\\renewcommand{\\arraystretch}{1.12}",
-        "\\caption{Two-by-two input $\\times$ method decomposition and out-of-distribution (OOD) flag rates at calibration $q_{0.95}$ across $R_0$, Layer A ($R_1$--$R_4$), and held-out Layer B ($R_5$, $R_6$). Note $B_3$'s high sensitivity on $R_1/R_4$ ($96.0\\%$) alongside blindness to $R_2$ ($3.0\\%$) and $R_3$ ($3.0\\%$).}",
+        "\\caption{Nine-model comparison by input stream (count-only versus count plus triangle) and method class, with out-of-distribution (OOD) flag rates at calibration $q_{0.95}$ across $R_0$, Layer A ($R_1$--$R_4$), and held-out Layer B ($R_5$, $R_6$). Note $B_3$'s high sensitivity on $R_1/R_4$ ($96.0\\%$) alongside blindness to $R_2$ ($3.0\\%$) and $R_3$ ($3.0\\%$).}",
         "\\label{tab:ablation_ood}",
         "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{3.7cm} >{\\raggedright\\arraybackslash}p{1.8cm} >{\\raggedleft\\arraybackslash}p{1.2cm} >{\\raggedleft\\arraybackslash}p{1.2cm} >{\\raggedleft\\arraybackslash}p{1.2cm} >{\\raggedleft\\arraybackslash}p{1.1cm} >{\\raggedleft\\arraybackslash}p{1.1cm} >{\\raggedleft\\arraybackslash}p{1.1cm} >{\\raggedleft\\arraybackslash}p{1.1cm}}",
         "\\toprule",
@@ -257,10 +281,10 @@ def make_table_5_rki(rki: dict) -> None:
     lines = [
         "\\begin{table}[!htbp]",
         "\\centering",
-        "\\scriptsize",
+        "\\footnotesize",
         "\\setlength{\\tabcolsep}{1.8pt}",
         "\\renewcommand{\\arraystretch}{1.12}",
-        "\\caption{Real-world German RKI COVID-19 hospitalization evaluation across 14 non-overlapping National DE windows and 128 state--wave triangles (16 states $\\times$ 8 waves; two-way cluster-bootstrap 95\\% CIs, $B=2{,}000$). All models ran zero-shot. Nowcasting scores observable finalized counts ($Y_{\\mathrm{final},21\\mathrm{d}}$ and $Y_{\\mathrm{final,all}}$); $R_t^{14}$ WIS and $P(R>1)$ agreement quantify revision stability against an independent retrospective EpiEstim smoother. National DE bootstrap CIs and cluster-robust $I_0\\ge 15$ state sensitivity appear in Supplementary Table~S10; adversarial RKI replay and OOD error correlations appear in Table~S11.}",
+        "\\caption{Real-world German RKI COVID-19 hospitalization evaluation across 14 non-overlapping National DE windows and 128 state--wave triangles (16 states $\\times$ 8 waves; two-way cluster-bootstrap 95\\% CIs, $B=2{,}000$). All models ran zero-shot. Nowcasting scores observable finalized counts ($Y_{\\mathrm{final},21\\mathrm{d}}$ and $Y_{\\mathrm{final,all}}$); $R_t^{14}$ WIS and $P(R>1)$ agreement quantify revision stability against a retrospective EpiEstim-type smoother, which is a reference for agreement and not ground truth. National DE bootstrap CIs and cluster-robust $I_0\\ge 15$ state sensitivity appear in Supplementary Table~S10; adversarial RKI replay and OOD error correlations appear in Table~S11.}",
         "\\label{tab:rki_main}",
         "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{2.65cm} >{\\raggedleft\\arraybackslash}p{1.0cm} >{\\raggedleft\\arraybackslash}p{0.95cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{2.35cm} >{\\raggedleft\\arraybackslash}p{0.95cm} >{\\raggedleft\\arraybackslash}p{2.3cm} >{\\raggedleft\\arraybackslash}p{0.9cm} >{\\raggedleft\\arraybackslash}p{0.85cm}}",
         "\\toprule",
@@ -326,15 +350,15 @@ def make_table_6_mcmc_gold(mcmc: dict, tb_raw: dict) -> None:
     lines = [
         "\\begin{table}[!htbp]",
         "\\centering",
-        "\\scriptsize",
+        "\\footnotesize",
         "\\setlength{\\tabcolsep}{2.2pt}",
         "\\renewcommand{\\arraystretch}{1.12}",
         (
-            "\\caption{Matched-likelihood custom 4-chain HMC baseline ($104$-D continuous-relaxation joint posterior with fixed $\\rho=0.30$ and 4-knot delay interpolation, "
+            "\\caption{Custom 4-chain HMC comparator, not a reference posterior ($104$-D continuous-relaxation joint posterior with fixed $\\rho=0.30$ and 4-knot delay interpolation, "
             "$S=400$ strided draws vs.\\ $S=300$ for $B_1/B_2/B_5$) on the stratified 70-outbreak subset and 14 National DE RKI windows. "
             f"On SYN70, $\\max\\hat{{R}} \\le 1.05$ holds for ${pct(diag_syn['frac_max_rhat_theta8_le_1_05'])}\\%$ of $\\boldsymbol{{\\theta}}$ (${pct(diag_syn['frac_max_rhat_all20_le_1_05'])}\\%$ all 20 params; median ${diag_syn['max_split_rhat_all20_median']:.4f}$, min ESS ${diag_syn['min_bulk_ess_min']:.1f}$, $8$ divergences); "
             f"on RKI14, ${pct(diag_rki['frac_max_rhat_theta8_le_1_05'])}\\%$ ($\\boldsymbol{{\\theta}}$) / ${pct(diag_rki['frac_max_rhat_all20_le_1_05'])}\\%$ (all 20; min ESS ${diag_rki['min_bulk_ess_min']:.1f}$, $0$ divergences; latent $\\log I_t$ unmonitored). "
-            f"Uncontended single-thread benchmark ($n=3$): HMC ${taud['hmc_1thread_mean_ms']/1000.0:.2f}$\\,s vs.\\ $B_5$ ${taud['b5_1thread_mean_ms']:.2f}$\\,ms (${spd_1t}\\times$ at 1 thread; ${taud['b5_6thread_mean_ms']:.2f}$\\,ms / ${spd_6t}\\times$ at 6 threads), excluding $B_5$'s ${b5_train_s:,.0f}$\\,s offline training. In-runner Speedup (run) divides each panel's runner HMC time by comparator time (\\texttt{{bat.}} denotes batched $N=14$ evaluation). Per-regime SYN70 comparison appears in Table~S12.}}"
+            f"Single-thread timing on three cases only, uncompiled implementation, indicative: HMC ${taud['hmc_1thread_mean_ms']/1000.0:.2f}$\\,s vs.\\ $B_5$ ${taud['b5_1thread_mean_ms']:.2f}$\\,ms (${spd_1t}\\times$ at 1 thread; ${taud['b5_6thread_mean_ms']:.2f}$\\,ms / ${spd_6t}\\times$ at 6 threads), excluding $B_5$'s ${b5_train_s:,.0f}$\\,s offline training. In-runner Speedup (run) divides each panel's runner HMC time by comparator time (\\texttt{{bat.}} denotes batched $N=14$ evaluation). Per-regime SYN70 comparison appears in Table~S12.}}"
         ).replace(f"{b5_train_s:,.0f}", fmt_int_math(int(round(b5_train_s)))),
         "\\label{tab:mcmc_gold}",
         "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{3.25cm} >{\\raggedright\\arraybackslash}p{2.25cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.05cm} >{\\raggedleft\\arraybackslash}p{1.35cm} >{\\raggedleft\\arraybackslash}p{1.2cm}}",
@@ -378,7 +402,7 @@ def make_supp_tables(
 ) -> None:
     # S1: Track A per-regime R0..R6
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{3.0pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{3.0pt}",
         "\\caption{Track A (Count-Only) per-regime performance across all seven frozen benchmark regimes ($n=100$ per regime).}",
         "\\label{tab:s1_track_a_regimes}",
         "\\begin{tabular}{llrrrrrr}",
@@ -402,7 +426,7 @@ def make_supp_tables(
 
     # S2: Track B per-regime R0..R6
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{2.1pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{2.1pt}",
         "\\caption{Track B (Count + Reporting Triangle) per-regime joint performance across all seven frozen benchmark regimes ($n=100$ per regime).}",
         "\\label{tab:s2_track_b_regimes}",
         "\\begin{tabular}{llrrrrrrrr}",
@@ -427,7 +451,7 @@ def make_supp_tables(
 
     # S3: RKI Vintage revision table
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{4pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{4pt}",
         "\\caption{Empirical RKI hospitalization completeness and residual revision distribution across follow-up horizons ($\\ge 100$d follow-up mature cohort; days with finalized count $\\ge 10$).}",
         "\\label{tab:s3_vintage}",
         "\\begin{tabular}{lrrrrrrr}",
@@ -450,8 +474,8 @@ def make_supp_tables(
     # S4: Cluster-bootstrap paired contrasts on 16 states
     contr = rki["states_cluster_bootstrap"]["contrasts"]
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{4pt}",
-        "\\caption{Cluster-robust paired contrasts ($B=2{,}000$) on 128 RKI state--wave triangles (16 states $\\times$ 8 waves). Negative differences favor the proposed structured estimator.}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{4pt}",
+        "\\caption{Cluster-robust paired contrasts ($B=2{,}000$) on 128 RKI state--wave triangles (16 states $\\times$ 8 waves). Negative differences favor $B_5$.}",
         "\\label{tab:s4_contrasts}",
         "\\begin{tabular}{llrrr}",
         "\\toprule",
@@ -480,7 +504,7 @@ def make_supp_tables(
 
     # S5: Architecture, training budget, and throughput summary
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{3.0pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{3.0pt}",
         "\\caption{Neural posterior estimation architecture, training time, and inference throughput on the frozen 700-outbreak benchmark (6 CPU threads; single-thread $B_5$ latency $13.17$\\,ms across 70 stratified outbreaks, $15.23$\\,ms across 3 audit cases). Track A NLLs use standardized logit-$\\boldsymbol{\\theta}$ coordinates (8D), whereas Track B NLLs use joint untransformed $(\\boldsymbol{\\theta}, \\mathbf{z}_{\\mathrm{comp}})$ coordinates (22D).}",
         "\\label{tab:s5_architecture}",
         "\\begin{tabular}{llrrrr}",
@@ -511,7 +535,7 @@ def make_supp_tables(
 
     # S6: Conformal calibration ablation (paired independent eval seeds 20261290 / 20261291)
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{3.0pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{3.0pt}",
         "\\caption{Pre- versus post-conformal dispersion calibration ablation on the frozen 700-outbreak benchmark using paired raw draws (seeds $20261290/20261291$, $S=300$). Calibration parameters use unilateral inflation ($\\alpha_z \\ge 1.0$) fitted on $N_{\\mathrm{cal}}=1{,}500$ held-out smooth-nuisance draws.}",
         "\\label{tab:s6_conformal_ablation}",
         "\\begin{tabular}{llrrrrrr}",
@@ -544,7 +568,7 @@ def make_supp_tables(
     az_lo, az_hi = min(b5_cm["alpha_z"]), max(b5_cm["alpha_z"])
     dz_max = max(b5_cm["delta_z"])
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{2.8pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{2.8pt}",
         "\\caption{Summary of simulator, flow architecture, and split-conformal calibration hyperparameters ($N_{\\mathrm{train}}=35{,}000$, $N_{\\mathrm{val}}=3{,}000$, $N_{\\mathrm{cal}}=1{,}500$), read directly from saved calibration metadata.}",
         "\\label{tab:s7_meta}",
         "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{3.45cm} >{\\raggedright\\arraybackslash}p{3.0cm} >{\\raggedright\\arraybackslash}p{2.9cm} >{\\raggedright\\arraybackslash}p{4.65cm}}",
@@ -565,7 +589,7 @@ def make_supp_tables(
 
     # S8: 2x2 Encoder Architecture x Nuisance Amortization Ablation
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{1.8pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{1.8pt}",
         "\\caption{Two-by-two ablation isolating encoder architecture from smooth surveillance-nuisance training distribution (uncalibrated raw flows evaluated on \\texttt{frozen\\_suite\\_700.npz}). Off-diagonal variants trained for $N_{\\mathrm{train}}=25{,}000$, $35$ epochs (vs.\\ $35{,}000$, $50$ epochs for diagonal $A_2$, $A_4$, $B_3$, $B_5$).}",
         "\\label{tab:s8_encoder_nuisance}",
         "\\begin{tabular}{llrrrrrrr}",
@@ -601,8 +625,8 @@ def make_supp_tables(
 
     # S9: Gaussian-Prior ZCA-Whitened Closed-Form RNPE 12-Point Sweep
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{1.8pt}",
-        "\\caption{Gaussian-prior ZCA-whitened closed-form post-hoc RNPE 12-point hyperparameter sweep ($\\pi_{\\mathrm{slab}} \\in \\{0.10, 0.25, 0.50\\} \\times \\tau_{\\mathrm{slab}} \\in \\{0.5, 1.0, 2.0, 4.0\\}$) applied directly on unmodified clean-$R_0$ checkpoints ($A_2$, $B_3$) without training-time noising or heuristic dispersion inflation, evaluated on \\texttt{frozen\\_suite\\_700.npz} (all WIS columns show $R_t^{14}$ WIS unless noted).}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{1.8pt}",
+        "\\caption{Twelve-point sweep of the post-hoc ZCA-RNPE ($\\pi_{\\mathrm{slab}} \\in \\{0.10, 0.25, 0.50\\} \\times \\tau_{\\mathrm{slab}} \\in \\{0.5, 1.0, 2.0, 4.0\\}$) applied directly on unmodified clean-$R_0$ checkpoints ($A_2$, $B_3$) without training-time noising or heuristic dispersion inflation, evaluated on \\texttt{frozen\\_suite\\_700.npz} (WIS columns are $R_t^{14}$ WIS; NC lWIS is nowcast log-WIS).}",
         "\\label{tab:s9_rnpe_sweep}",
         "\\begin{tabular}{llrrrrrrr}",
         "\\toprule",
@@ -622,13 +646,13 @@ def make_supp_tables(
         )
 
     lines.append(_s9_row("Track A", "Ref.\\ $A_2$ Naive", models["A2_Naive_NPE"]))
-    lines.append(_s9_row("Track A", "Ref.\\ $A_3$ v1", models["A3_Generic_Robust_NPE"]))
+    lines.append(_s9_row("Track A", "Ref.\\ $A_3$ heuristic", models["A3_Generic_Robust_NPE"]))
     for rec in rnpe["track_a_sweep"]:
         lines.append(_s9_row("Track A", f"ZCA-RNPE ({rec['pi_slab']:.2f}, {rec['tau_slab']:.1f})", rec))
     lines.append(_s9_row("Track A", "Ref.\\ $A_4$ Structured", models["A4_Structured_Surveillance_NPE"]))
     lines.append("\\midrule")
     lines.append(_s9_row("Track B", "Ref.\\ $B_3$ Naive-Tri", models["B3_Naive_NPE_Tri"]))
-    lines.append(_s9_row("Track B", "Ref.\\ $B_4$ v1", models["B4_Generic_Robust_NPE_Tri"]))
+    lines.append(_s9_row("Track B", "Ref.\\ $B_4$ heuristic", models["B4_Generic_Robust_NPE_Tri"]))
     for rec in rnpe["track_b_sweep"]:
         lines.append(_s9_row("Track B", f"ZCA-RNPE ({rec['pi_slab']:.2f}, {rec['tau_slab']:.1f})", rec))
     lines.append(_s9_row("Track B", "Ref.\\ $B_5$ Structured-Tri", models["B5_Structured_Surveillance_NPE_Tri"]))
@@ -642,7 +666,7 @@ def make_supp_tables(
     c104 = st_is["paired_contrasts"]["B5_minus_B2_nc21_wis"]
     c110 = st_is["paired_contrasts_init7"]["B5_minus_B2_nc21_wis"]
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{1.8pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{1.8pt}",
         (
             "\\caption{RKI precision and cluster-robust support sensitivity: National DE ($N=14$) bootstrap 95\\% CIs ($B=2{,}000$), "
             f"day-0 in-support states ($y_{{\\mathrm{{obs}},0}} \\ge 4.5$, $N={st_is['n_windows_in_support']}/128$), and 7-day initial-mean in-support states "
@@ -684,13 +708,13 @@ def make_supp_tables(
     ds = adv["AbruptDelayShift_3d"]
     oc_rki = rki["ood_error_correlation_states"]
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{1.6pt}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{1.6pt}",
         (
             "\\caption{Controlled adversarial real-RKI perturbation replay ($128$ state triangles; Panel~A) and continuous Mahalanobis OOD Spearman correlation with realized error (Panel~B). "
-            f"Under HolidayFreeze\\_AtEval ($85\\%$ counts held past day 83 on $r\\in[80,82]$), two-way cluster contrasts yield $B_5 - B_1 = {hf['contrasts']['B5_minus_B1_nc21_wis']['mean']:+.4f}$ "
+            f"Under \\texttt{{HolidayFreeze\\_AtEval}} ($85\\%$ counts held past day 83 on $r\\in[80,82]$), two-way cluster contrasts yield $B_5 - B_1 = {hf['contrasts']['B5_minus_B1_nc21_wis']['mean']:+.4f}$ "
             f"$[{hf['contrasts']['B5_minus_B1_nc21_wis']['twoway_cluster_ci95'][0]:+.4f}, {hf['contrasts']['B5_minus_B1_nc21_wis']['twoway_cluster_ci95'][1]:+.4f}]$ and "
             f"$B_5 - B_2 = {hf['contrasts']['B5_minus_B2_nc21_wis']['mean']:+.4f}$ $[{hf['contrasts']['B5_minus_B2_nc21_wis']['twoway_cluster_ci95'][0]:+.4f}, {hf['contrasts']['B5_minus_B2_nc21_wis']['twoway_cluster_ci95'][1]:+.4f}]$. "
-            f"Under AbruptDelayShift\\_3d, $B_5 - B_1 = {ds['contrasts']['B5_minus_B1_nc21_wis']['mean']:+.4f}$ $[{ds['contrasts']['B5_minus_B1_nc21_wis']['twoway_cluster_ci95'][0]:+.4f}, {ds['contrasts']['B5_minus_B1_nc21_wis']['twoway_cluster_ci95'][1]:+.4f}]$ "
+            f"Under \\texttt{{AbruptDelayShift\\_3d}}, $B_5 - B_1 = {ds['contrasts']['B5_minus_B1_nc21_wis']['mean']:+.4f}$ $[{ds['contrasts']['B5_minus_B1_nc21_wis']['twoway_cluster_ci95'][0]:+.4f}, {ds['contrasts']['B5_minus_B1_nc21_wis']['twoway_cluster_ci95'][1]:+.4f}]$ "
             f"and $B_5 - B_2 = {ds['contrasts']['B5_minus_B2_nc21_wis']['mean']:+.4f}$ $[{ds['contrasts']['B5_minus_B2_nc21_wis']['twoway_cluster_ci95'][0]:+.4f}, {ds['contrasts']['B5_minus_B2_nc21_wis']['twoway_cluster_ci95'][1]:+.4f}]$. In Panel~B, Flag./Unfl.\\,WIS reports $\\mathrm{{NC}}$ Log-WIS on Bench~700 ($B_5$ has $n=5$ flagged) and $\\mathrm{{Rev}}_{{14}}$ WIS against $R_t^{{\\mathrm{{retro}}}}$ on RKI~128.}}"
         ),
         "\\label{tab:s11_adversarial_ood}",
@@ -738,8 +762,8 @@ def make_supp_tables(
     m_hmc = mcmc["synthetic_70_subset"]["MCMC_Joint_Gold"]["by_regime"]
     m_b5 = mcmc["synthetic_70_subset"]["matched_comparators"]["B5_Structured_Surveillance_NPE_Tri"]["by_regime"]
     lines = [
-        "\\begin{table}[!htbp]\\centering\\scriptsize\\setlength{\\tabcolsep}{2.2pt}",
-        "\\caption{Per-regime breakdown on the stratified 70-outbreak subset ($n=10$ per regime): Custom 104-D Joint HMC ($\\rho=0.30$ fixed, 4-knot delay interpolation) versus matched $B_5$. Note that HMC achieves lower WIS on well-specified $R_0$, $R_3$, and $R_2$ nowcasting, whereas structural delay/ascertainment mismatch drives HMC's aggregate $R_1/R_4$ losses.}",
+        "\\begin{table}[!htbp]\\centering\\footnotesize\\setlength{\\tabcolsep}{2.2pt}",
+        "\\caption{Per-regime breakdown on the stratified 70-outbreak subset ($n=10$ per regime): Custom 104-D joint HMC ($\\rho=0.30$ fixed, 4-knot delay interpolation; not a reference posterior) versus matched $B_5$, with $n=10$ outbreaks per regime (paired intervals in Table~S18). Note that HMC achieves lower WIS on well-specified $R_0$, $R_3$, and $R_2$ nowcasting, whereas structural delay/ascertainment mismatch drives HMC's aggregate $R_1/R_4$ losses.}",
         "\\label{tab:s12_mcmc_regimes}",
         "\\begin{tabular}{llrrrrrr}",
         "\\toprule",

@@ -8,7 +8,7 @@ Runs:
   3. Empirical RKI vintage audit check (`real_data/audit_rki_vintages.py`)
   4. Auxiliary experiment JSON integrity check (`ablation_2x2`, `rnpe_sweep`, `mcmc_gold`)
   5. Deterministic regeneration check of all 18 LaTeX tables (`paper/make_paper_tables.py`)
-  6. Strict context-anchored manuscript numeric & BibTeX bijectivity check (`code/verify_text_numbers.py`)
+  6. Revised manuscript numeric alignment and BibTeX bijectivity checks (`code/verify_text_numbers_revised.py`, `code/verify_new_claims.py`)
 
 Optional flags:
   --with-baselines   Re-run deterministic/seeded baselines (`B1`, `B2`) and assert numerical
@@ -104,9 +104,12 @@ def main() -> None:
     ap.add_argument("--with-baselines", action="store_true", help="Re-run Track B baselines B1/B2 on frozen benchmark and assert agreement")
     ap.add_argument("--with-sbi-eval", action="store_true", help="Re-evaluate committed Track B SBI checkpoints & conformal ablation (needs PyTorch)")
     ap.add_argument("--with-rki", action="store_true", help="Re-run zero-shot 9-model RKI evaluation (needs PyTorch)")
+    ap.add_argument("--torch-python", default=None, help="Python executable with PyTorch, NumPy, SciPy and Pandas for optional full checks")
     args = ap.parse_args()
 
     py = sys.executable
+    if args.torch_python:
+        os.environ["T2_TORCH_PYTHON"] = args.torch_python
     venv_py = _resolve_torch_python(py) if (args.with_sbi_eval or args.with_rki) else py
 
     run_step([py, "-B", "benchmark/test_benchmark_contracts.py"], "1. Frozen Benchmark Contracts")
@@ -114,7 +117,8 @@ def main() -> None:
     run_step([py, "-B", "real_data/audit_rki_vintages.py"], "3. Empirical RKI Vintage Audit")
     check_auxiliary_jsons()
     run_step([py, "-B", "paper/make_paper_tables.py"], "5. Regenerate All 18 LaTeX Tables")
-    run_step([py, "-B", "code/verify_text_numbers.py"], "6. Strict Context-Anchored Numeric & BibTeX Check")
+    run_step([py, "-B", "code/verify_text_numbers_revised.py"], "6a. Revised Manuscript Numbers & BibTeX")
+    run_step([py, "-B", "code/verify_new_claims.py"], "6b. Added-Claim Verification")
 
     if args.with_baselines:
         run_step([py, "-B", "baselines/track_b_chainladder.py"], "7a. Baseline B1 Chain-Ladder")
