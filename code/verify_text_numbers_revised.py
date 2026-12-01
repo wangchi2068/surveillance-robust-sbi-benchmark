@@ -121,7 +121,7 @@ def main() -> None:
     check_regex(meth_txt, r"Proposition 1 \(marginal coverage under bounded distribution shift\)", "Methods Proposition 1 present", checks)
     check_regex(meth_txt, r"Proof\.\} Fix the calibration sample", "Methods Proposition 1 proof present", checks)
     check_regex(paper_txt, re.escape(manifest["sha256"]), "Paper SHA-256 provenance", checks)
-    check_regex(paper_txt, r"third-party reviewer.*author-approved manuscript", "Declarations revision provenance", checks)
+    check_regex(paper_txt, r"authors have reviewed and approved this version.*responsible for its content", "Declarations author approval", checks)
     check_regex(meth_txt, r"selected after the results were examined.*post hoc headline endpoints", "Methods post hoc endpoints", checks)
 
     # 3. Results checks
