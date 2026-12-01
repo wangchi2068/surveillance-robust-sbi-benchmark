@@ -1,0 +1,45 @@
+\begin{table}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Custom joint HMC versus $B_5$ on the same 70 benchmark outbreaks (10 per regime), paired by outbreak. Entries are means; the last column gives the paired difference (HMC minus $B_5$) with a 95\% percentile interval from 10,000 bootstrap resamples of the outbreaks within each regime. With $n=10$ the intervals are wide and are shown for orientation only. For $R_0$ coverage, matched $B_5$ draws give 85.7\% (Table~S12), while the separate re-evaluation used for this paired table gives 80.0\%; the reported interval uses the latter paired draws. This 5.7-point Monte Carlo difference makes the coverage contrast unstable.}
+\label{tab:s18_hmc_paired}
+\begin{tabular}{llrrr}
+\toprule
+Regime & Metric & HMC & $B_5$ & Difference [95\% interval] \\
+\midrule
+\texttt{R0} & $R_t^{14}$ WIS & 0.0934 & 0.1048 & $-$0.0114 [$-$0.0256, +0.0008] \\
+\texttt{R0} & $R_t^{14}$ cov.\ (\%) & 77.9 & 80.0 & $-$2.1 [$-$12.1, +8.6] \\
+\texttt{R0} & Nowcast log-WIS & 0.0427 & 0.0584 & $-$0.0157 [$-$0.0297, $-$0.0043] \\
+\addlinespace
+\texttt{R1} & $R_t^{14}$ WIS & 0.0981 & 0.0729 & +0.0252 [$-$0.0253, +0.0751] \\
+\texttt{R1} & $R_t^{14}$ cov.\ (\%) & 71.4 & 97.1 & $-$25.7 [$-$45.7, $-$5.7] \\
+\texttt{R1} & Nowcast log-WIS & 0.1246 & 0.0825 & +0.0421 [+0.0087, +0.0812] \\
+\addlinespace
+\texttt{R2} & $R_t^{14}$ WIS & 0.0663 & 0.0578 & +0.0085 [$-$0.0115, +0.0372] \\
+\texttt{R2} & $R_t^{14}$ cov.\ (\%) & 86.4 & 97.1 & $-$10.7 [$-$20.7, $-$2.1] \\
+\texttt{R2} & Nowcast log-WIS & 0.0241 & 0.0314 & $-$0.0073 [$-$0.0126, $-$0.0019] \\
+\addlinespace
+\texttt{R3} & $R_t^{14}$ WIS & 0.0471 & 0.0580 & $-$0.0108 [$-$0.0282, +0.0056] \\
+\texttt{R3} & $R_t^{14}$ cov.\ (\%) & 94.3 & 96.4 & $-$2.1 [$-$5.0, +0.0] \\
+\texttt{R3} & Nowcast log-WIS & 0.0471 & 0.0644 & $-$0.0173 [$-$0.0287, $-$0.0076] \\
+\addlinespace
+\texttt{R4} & $R_t^{14}$ WIS & 0.0814 & 0.0631 & +0.0183 [$-$0.0048, +0.0431] \\
+\texttt{R4} & $R_t^{14}$ cov.\ (\%) & 76.4 & 97.1 & $-$20.7 [$-$35.0, $-$7.1] \\
+\texttt{R4} & Nowcast log-WIS & 0.1144 & 0.0966 & +0.0178 [$-$0.0058, +0.0450] \\
+\addlinespace
+\texttt{R5} & $R_t^{14}$ WIS & 0.1715 & 0.1188 & +0.0527 [$-$0.0132, +0.1257] \\
+\texttt{R5} & $R_t^{14}$ cov.\ (\%) & 47.9 & 77.1 & $-$29.3 [$-$56.4, $-$3.6] \\
+\texttt{R5} & Nowcast log-WIS & 0.1979 & 0.2039 & $-$0.0059 [$-$0.0548, +0.0453] \\
+\addlinespace
+\texttt{R6} & $R_t^{14}$ WIS & 0.1206 & 0.1345 & $-$0.0140 [$-$0.0624, +0.0322] \\
+\texttt{R6} & $R_t^{14}$ cov.\ (\%) & 55.0 & 67.1 & $-$12.1 [$-$28.6, +2.9] \\
+\texttt{R6} & Nowcast log-WIS & 0.0639 & 0.0629 & +0.0011 [$-$0.0160, +0.0205] \\
+\addlinespace
+Stratified mean & $R_t^{14}$ WIS & 0.0969 & 0.0871 & +0.0098 [$-$0.0051, +0.0251] \\
+Stratified mean & $R_t^{14}$ cov.\ (\%) & 72.8 & 87.4 & $-$14.7 [$-$20.8, $-$8.8] \\
+Stratified mean & Nowcast log-WIS & 0.0878 & 0.0857 & +0.0021 [$-$0.0080, +0.0126] \\
+\addlinespace
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,12 +1,12 @@
-\begin{table}[!htbp]\centering\scriptsize\setlength{\tabcolsep}{1.8pt}
-\caption{Gaussian-prior ZCA-whitened closed-form post-hoc RNPE 12-point hyperparameter sweep ($\pi_{\mathrm{slab}} \in \{0.10, 0.25, 0.50\} \times \tau_{\mathrm{slab}} \in \{0.5, 1.0, 2.0, 4.0\}$) applied directly on unmodified clean-$R_0$ checkpoints ($A_2$, $B_3$) without training-time noising or heuristic dispersion inflation, evaluated on \texttt{frozen\_suite\_700.npz} (all WIS columns show $R_t^{14}$ WIS unless noted).}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{0.8pt}
+\caption{Twelve-point sweep of the post-hoc ZCA-RNPE ($\pi_{\mathrm{slab}} \in \{0.10, 0.25, 0.50\} \times \tau_{\mathrm{slab}} \in \{0.5, 1.0, 2.0, 4.0\}$) applied directly on unmodified clean-$R_0$ checkpoints ($A_2$, $B_3$) without training-time noising or heuristic dispersion inflation, evaluated on \texttt{frozen\_suite\_700.npz} (WIS columns are $R_t^{14}$ WIS; NC lWIS is nowcast log-WIS).}
 \label{tab:s9_rnpe_sweep}
 \begin{tabular}{llrrrrrrr}
 \toprule
 Track & Config ($\pi_{\mathrm{slab}}, \tau_{\mathrm{slab}}$) & $R_0$ WIS & LA WIS & LB WIS & Ov.\,WIS & $R_t^{14}$ C90 & NC lWIS & NC C90 \\
 \midrule
 Track A & Ref.\ $A_2$ Naive & 0.0644 & 0.1489 & 0.2516 & 0.1662 & 56.3\% & -- & -- \\
-Track A & Ref.\ $A_3$ v1 & 0.0633 & 0.1430 & 0.2397 & 0.1592 & 58.9\% & -- & -- \\
+Track A & Ref.\ $A_3$ heuristic & 0.0633 & 0.1430 & 0.2397 & 0.1592 & 58.9\% & -- & -- \\
 Track A & ZCA-RNPE (0.10, 0.5) & 0.0638 & 0.1439 & 0.2408 & 0.1602 & 60.8\% & -- & -- \\
 Track A & ZCA-RNPE (0.10, 1.0) & 0.0682 & 0.1383 & 0.2237 & 0.1527 & 68.7\% & -- & -- \\
 Track A & ZCA-RNPE (0.10, 2.0) & 0.0774 & 0.1384 & 0.2097 & 0.1501 & 74.8\% & -- & -- \\
@@ -22,7 +22,7 @@ Track A & ZCA-RNPE (0.50, 4.0) & 0.1170 & 0.1491 & 0.1902 & 0.1562 & 87.1\% & --
 Track A & Ref.\ $A_4$ Structured & 0.0777 & 0.0862 & 0.0996 & 0.0888 & 90.1\% & -- & -- \\
 \midrule
 Track B & Ref.\ $B_3$ Naive-Tri & 0.0741 & 0.1439 & 0.1761 & 0.1431 & 71.0\% & 0.3225 & 54.5\% \\
-Track B & Ref.\ $B_4$ v1 & 0.0789 & 0.1084 & 0.1218 & 0.1080 & 87.7\% & 0.3153 & 56.4\% \\
+Track B & Ref.\ $B_4$ heuristic & 0.0789 & 0.1084 & 0.1218 & 0.1080 & 87.7\% & 0.3153 & 56.4\% \\
 Track B & ZCA-RNPE (0.10, 0.5) & 0.0733 & 0.1197 & 0.1564 & 0.1235 & 92.1\% & 0.3185 & 55.2\% \\
 Track B & ZCA-RNPE (0.10, 1.0) & 0.0826 & 0.1348 & 0.1989 & 0.1457 & 94.8\% & 0.3077 & 56.0\% \\
 Track B & ZCA-RNPE (0.10, 2.0) & 0.0944 & 0.1601 & 0.2534 & 0.1774 & 94.3\% & 0.3102 & 56.0\% \\

@@ -1,0 +1,25 @@
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{2.0pt}
+\caption{Pre- versus post-conformal dispersion calibration ablation on the frozen 700-outbreak benchmark using paired raw draws (seeds $20261290/20261291$, $S=300$). Calibration parameters use unilateral inflation ($\alpha_z \ge 1.0$) fitted on $N_{\mathrm{cal}}=1{,}500$ held-out smooth-nuisance draws.}
+\label{tab:s6_conformal_ablation}
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Subset & $R_t^{84}$ Cov90 & $R_t^{14}$ WIS & $R_t^{14}$ Cov90 & Brier & NC lWIS & NC Cov90 \\
+\midrule
+$A_4$ Uncalibrated & Layer A & 85.2\% & 0.0862 & 89.0\% & 0.1096 & -- & -- \\
+$A_4$ Uncalibrated & Layer B & 84.3\% & 0.1005 & 84.3\% & 0.1049 & -- & -- \\
+$A_4$ Uncalibrated & Overall & 85.8\% & 0.0891 & 87.8\% & 0.1043 & -- & -- \\
+\midrule
+$A_4$ Calibrated & Layer A & 86.8\% & 0.0862 & 91.0\% & 0.1097 & -- & -- \\
+$A_4$ Calibrated & Layer B & 85.7\% & 0.1000 & 85.9\% & 0.1055 & -- & -- \\
+$A_4$ Calibrated & Overall & 87.3\% & 0.0889 & 89.6\% & 0.1045 & -- & -- \\
+\midrule
+$B_5$ Uncalibrated & Layer A & 87.7\% & 0.0742 & 90.8\% & 0.0877 & 0.0696 & 93.8\% \\
+$B_5$ Uncalibrated & Layer B & 84.0\% & 0.0938 & 81.1\% & 0.1030 & 0.1223 & 81.0\% \\
+$B_5$ Uncalibrated & Overall & 87.4\% & 0.0795 & 88.5\% & 0.0906 & 0.0797 & 90.8\% \\
+\midrule
+$B_5$ Calibrated & Layer A & 89.9\% & 0.0742 & 91.7\% & 0.0881 & 0.0696 & 93.8\% \\
+$B_5$ Calibrated & Layer B & 86.0\% & 0.0935 & 83.0\% & 0.1035 & 0.1223 & 81.0\% \\
+$B_5$ Calibrated & Overall & 89.5\% & 0.0794 & 89.7\% & 0.0909 & 0.0797 & 90.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}

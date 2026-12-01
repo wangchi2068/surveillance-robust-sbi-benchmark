@@ -1,0 +1,26 @@
+\begin{table}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Overall $R_t$ scores on the benchmark ($N=700$): point estimate [95\% percentile interval] from 10,000 regime-stratified outbreak-level bootstrap resamples; each model was trained once, so the intervals do not include training-run variability. Coverage in percent.}
+\label{tab:s14_ci_rt}
+\begin{tabular}{lrrr}
+\toprule
+Model & $R_t^{14}$ WIS & $R_t^{14}$ cov.\ (\%) & $R_t^{84}$ WIS \\
+\midrule
+$A_1$ approx.\ likelihood & 0.1655 [0.1545, 0.1765] & 52.8 [50.1, 55.5] & 0.0665 [0.0637, 0.0693] \\
+$A_2$ naive NPE & 0.1661 [0.1552, 0.1771] & 56.0 [53.3, 58.7] & 0.0668 [0.0641, 0.0696] \\
+$A_3$ generic RNPE & 0.1592 [0.1485, 0.1701] & 59.0 [56.4, 61.7] & 0.0653 [0.0626, 0.0681] \\
+$A_4$ structured NPE & 0.0891 [0.0836, 0.0951] & 89.9 [88.1, 91.7] & 0.0536 [0.0516, 0.0556] \\
+$B_1$ chain-ladder & 0.1431 [0.1357, 0.1508] & 86.4 [84.9, 87.9] & 0.0984 [0.0950, 0.1020] \\
+$B_2$ triangle likelihood & 0.0845 [0.0783, 0.0913] & 70.6 [68.0, 73.1] & 0.0533 [0.0510, 0.0557] \\
+$B_3$ naive NPE-Tri & 0.1431 [0.1340, 0.1526] & 71.0 [68.4, 73.6] & 0.0753 [0.0723, 0.0783] \\
+$B_4$ generic RNPE-Tri & 0.1080 [0.1018, 0.1146] & 87.7 [85.8, 89.6] & 0.0829 [0.0787, 0.0872] \\
+$B_5$ structured NPE-Tri & 0.0792 [0.0740, 0.0852] & 89.6 [87.9, 91.4] & 0.0510 [0.0490, 0.0530] \\
+$A_{\mathrm{Simple,GenNuis}}$ (uncal.) & 0.0884 [0.0829, 0.0945] & 87.8 [85.9, 89.8] & 0.0525 [0.0505, 0.0546] \\
+$A_{\mathrm{Dual},R_0}$ (uncal.) & 0.1684 [0.1574, 0.1796] & 56.2 [53.5, 58.9] & 0.0671 [0.0643, 0.0700] \\
+$B_{\mathrm{Shared,GenNuis}}$ (uncal.) & 0.0859 [0.0803, 0.0921] & 89.2 [87.4, 91.0] & 0.0536 [0.0516, 0.0558] \\
+$B_{\mathrm{Struct},R_0}$ (uncal.) & 0.1143 [0.1063, 0.1228] & 79.2 [76.9, 81.5] & 0.0823 [0.0785, 0.0861] \\
+\bottomrule
+\end{tabular}
+\end{table}
