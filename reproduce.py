@@ -7,8 +7,13 @@ Runs:
   2. Core unit tests (`tests/test_core.py`)
   3. Empirical RKI vintage audit check (`real_data/audit_rki_vintages.py`)
   4. Auxiliary experiment JSON integrity check (`ablation_2x2`, `rnpe_sweep`, `mcmc_gold`)
-  5. Deterministic regeneration check of all 18 LaTeX tables (`paper/make_paper_tables.py`)
-  6. Revised manuscript numeric alignment and BibTeX bijectivity checks (`code/verify_text_numbers_revised.py`, `code/verify_new_claims.py`)
+  4b. Deterministic regeneration of the version-2 suite (`benchmark/freeze_benchmark_v2.py`)
+  5. Deterministic regeneration check of the base LaTeX tables (`paper/make_paper_tables.py`)
+  5b. Regeneration of Table 7 and S13-S18 from the per-outbreak scores, compared with the
+      shipped tables (`code/analysis_uncertainty.py`)
+  5c. Rebuild the version-2 tables (`code/make_v2_tables.py`)
+  6. Manuscript numeric alignment, BibTeX bijectivity, added-claim and version-2 checks
+     (`code/verify_text_numbers_revised.py`, `code/verify_new_claims.py`, `code/verify_v2_numbers.py`)
 
 Optional flags:
   --with-baselines   Re-run deterministic/seeded baselines (`B1`, `B2`) and assert numerical
@@ -16,6 +21,8 @@ Optional flags:
   --with-sbi-eval    Re-calibrate & re-evaluate committed `.pt` checkpoints (`track_b_train_eval.py --skip-train`,
                      `results/conformal_ablation.py`) using the sibling `.venv` PyTorch environment
   --with-rki         Re-run full zero-shot 9-model RKI evaluation (`real_data/eval_rki_all.py`, needs `.venv`)
+  --with-v2          Re-evaluate the nine estimators on the version-2 suite, redo the paired analysis
+                     and rebuild its tables (needs `.venv`)
 """
 from __future__ import annotations
 
@@ -99,26 +106,59 @@ def _resolve_torch_python(default_py: str) -> str:
     return default_py
 
 
+def check_added_tables() -> None:
+    """Regenerate Table 7 and S13-S18 from the committed per-outbreak scores.
+
+    The generated tables are compared with the ones in the paper, so the check
+    fails if either the analysis code or a shipped table drifts.
+    """
+    print("\n=== [5b. Regenerate Added Tables (7, S13-S18)] ===", flush=True)
+    import tempfile
+
+    tmp = tempfile.mkdtemp(prefix="t2_tables_")
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    subprocess.run(
+        [sys.executable, "-B", "code/analysis_uncertainty.py",
+         "--dump", "results/review_round2_analysis/per_outbreak",
+         "--results", "results", "--out", tmp],
+        cwd=ROOT, env=env, check=True,
+    )
+    gen = os.path.join(tmp, "tables")
+    names = sorted(f for f in os.listdir(gen) if f.endswith(".tex"))
+    assert names, "analysis_uncertainty.py produced no tables"
+    for f in names:
+        fresh = open(os.path.join(gen, f), encoding="utf-8").read().strip()
+        shipped = open(os.path.join(ROOT, "paper", "tables", f), encoding="utf-8").read().strip()
+        assert fresh == shipped, f"{f} differs from the shipped table"
+    print(f"  [OK] {len(names)} added tables reproduce byte for byte")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--with-baselines", action="store_true", help="Re-run Track B baselines B1/B2 on frozen benchmark and assert agreement")
     ap.add_argument("--with-sbi-eval", action="store_true", help="Re-evaluate committed Track B SBI checkpoints & conformal ablation (needs PyTorch)")
     ap.add_argument("--with-rki", action="store_true", help="Re-run zero-shot 9-model RKI evaluation (needs PyTorch)")
+    ap.add_argument("--with-v2", action="store_true", help="Re-freeze the version-2 paired suite, re-evaluate the nine estimators and rebuild its tables (needs PyTorch)")
     ap.add_argument("--torch-python", default=None, help="Python executable with PyTorch, NumPy, SciPy and Pandas for optional full checks")
     args = ap.parse_args()
 
     py = sys.executable
     if args.torch_python:
         os.environ["T2_TORCH_PYTHON"] = args.torch_python
-    venv_py = _resolve_torch_python(py) if (args.with_sbi_eval or args.with_rki) else py
+    venv_py = _resolve_torch_python(py) if (args.with_sbi_eval or args.with_rki or args.with_v2) else py
 
     run_step([py, "-B", "benchmark/test_benchmark_contracts.py"], "1. Frozen Benchmark Contracts")
     run_step([py, "-B", "tests/test_core.py"], "2. Core Unit Tests")
     run_step([py, "-B", "real_data/audit_rki_vintages.py"], "3. Empirical RKI Vintage Audit")
     check_auxiliary_jsons()
-    run_step([py, "-B", "paper/make_paper_tables.py"], "5. Regenerate All 18 LaTeX Tables")
+    run_step([py, "-B", "benchmark/freeze_benchmark_v2.py"], "4b. Version-2 Suite Regeneration")
+    run_step([py, "-B", "paper/make_paper_tables.py"], "5. Regenerate Base LaTeX Tables (1-6, S1-S12)")
+    check_added_tables()
+    run_step([py, "-B", "code/make_v2_tables.py"], "5c. Version-2 Tables")
     run_step([py, "-B", "code/verify_text_numbers_revised.py"], "6a. Revised Manuscript Numbers & BibTeX")
     run_step([py, "-B", "code/verify_new_claims.py"], "6b. Added-Claim Verification")
+    run_step([py, "-B", "code/verify_v2_numbers.py"], "6c. Version-2 Numbers")
 
     if args.with_baselines:
         run_step([py, "-B", "baselines/track_b_chainladder.py"], "7a. Baseline B1 Chain-Ladder")
@@ -126,11 +166,21 @@ def main() -> None:
         verify_baseline_agreement()
 
     if args.with_sbi_eval:
-        run_step([venv_py, "-B", "sbi/track_b_train_eval.py", "--skip-train"], "8a. Track B SBI Checkpoint Eval")
+        import tempfile
+
+        eval_out = os.path.join(tempfile.mkdtemp(prefix="t2_reeval_"), "track_b_sbi.json")
+        run_step([venv_py, "-B", "sbi/track_b_train_eval.py", "--skip-train", "--eval-out", eval_out],
+                 "8a. Track B SBI Checkpoint Eval")
         run_step([venv_py, "-B", "results/conformal_ablation.py"], "8b. Conformal Ablation Eval")
 
     if args.with_rki:
         run_step([venv_py, "-B", "real_data/eval_rki_all.py"], "9. Zero-Shot RKI 9-Model Evaluation")
+
+    if args.with_v2:
+        run_step([venv_py, "-B", "code/eval_v2_suite.py"], "10a. Nine-Estimator Evaluation on the v2 Suite")
+        run_step([py, "-B", "code/analysis_v2.py"], "10b. Paired v2 Analysis")
+        run_step([py, "-B", "code/make_v2_tables.py"], "10c. Rebuild v2 Tables")
+        run_step([py, "-B", "code/verify_v2_numbers.py"], "10d. Verify v2 Numbers")
 
     print("\nALL REPRODUCIBILITY & CONSISTENCY CHECKS PASSED.")
 

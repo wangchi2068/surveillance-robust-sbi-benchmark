@@ -52,7 +52,7 @@ Table~\ref{tab:s10_rki_sensitivity} supplies $B=2{,}000$ window-level bootstrap 
 \FloatBarrier
 \section{Uncertainty Analyses on the Simulated Benchmark}\label{sec:s6}
 
-Per-outbreak scores for every model were obtained by re-evaluating the shipped checkpoints and baselines with the authors' evaluation code and metric functions. The per-outbreak means reproduce the published aggregate scores to better than $2\times 10^{-7}$ for $B_3$--$B_5$ and the ablation cells, and to within $0.0003$ in WIS and $0.28$ percentage points in coverage for $A_1$--$A_4$, $B_1$ and $B_2$, whose posterior draws are not reproducible bit for bit. Bootstrap intervals redraw the $100$ outbreaks of each regime with replacement ($10{,}000$ resamples, seed $20261130$); paired contrasts reuse the resamples. Table~\ref{tab:s13_paired_full} extends Table~\ref{tab:paired} to all contrasts and to Layer~A. Tables~\ref{tab:s14_ci_rt} and~\ref{tab:s15_ci_nc} give per-model intervals, and Table~\ref{tab:s16_regime_ci} gives per-regime intervals for $A_4$ and $B_5$. Table~\ref{tab:s17_ood_within} reports OOD correlations within regimes, and Table~\ref{tab:s18_hmc_paired} compares the custom HMC with $B_5$ outbreak by outbreak.
+Per-outbreak scores for every model were obtained by re-evaluating the shipped checkpoints and baselines with the authors' evaluation code and metric functions. The per-outbreak means reproduce the published aggregate scores to better than $2\times 10^{-7}$ for $B_3$--$B_5$ and the ablation cells, and to within $0.0003$ in WIS and $0.28$ percentage points in coverage for $A_1$--$A_4$, $B_1$ and $B_2$, whose posterior draws are not reproducible bit for bit. Rebuilding the scores with \texttt{code/dump\_per\_outbreak.py}, which draws an independent posterior sequence, changes the aggregates by at most $0.0005$ in WIS and $0.7$ percentage points in coverage. Bootstrap intervals redraw the $100$ outbreaks of each regime with replacement ($10{,}000$ resamples, seed $20261130$); paired contrasts reuse the resamples. Table~\ref{tab:s13_paired_full} extends Table~\ref{tab:paired} to all contrasts and to Layer~A. Tables~\ref{tab:s14_ci_rt} and~\ref{tab:s15_ci_nc} give per-model intervals, and Table~\ref{tab:s16_regime_ci} gives per-regime intervals for $A_4$ and $B_5$. Table~\ref{tab:s17_ood_within} reports OOD correlations within regimes, and Table~\ref{tab:s18_hmc_paired} compares the custom HMC with $B_5$ outbreak by outbreak.
 
 \input{tables/table_s13_paired_contrasts_full}
 \input{tables/table_s14_model_ci_rt}
@@ -68,3 +68,11 @@ Table~\ref{tab:s19_prior_filter} shows how the validity filter reshapes the prio
 
 \input{tables/table_s19_prior_filter}
 \input{tables/table_s20_support_check}
+
+\FloatBarrier
+\section{Version-2 Paired Suite}\label{sec:s8}
+
+The version-2 suite reuses one batch of latent epidemics across thirteen reporting regimes and adds severity grids and two truth families outside the spline basis (Section~\ref{sec:methods-v2}). All nine estimators are the released checkpoints; nothing was retrained. Tables~\ref{tab:s21_v2_wis} and~\ref{tab:s22_v2_cov} give the per-regime $R_t^{14}$ WIS and $90\%$ coverage. The paired contrasts by mechanism are in Table~\ref{tab:v2_contrasts}, the severity response curves with difference-in-differences in Table~\ref{tab:v2_severity}, and the out-of-family truth families in Table~\ref{tab:v2_outfamily}.
+
+\input{tables/table_s21_v2_wis}
+\input{tables/table_s22_v2_cov}

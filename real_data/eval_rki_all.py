@@ -428,7 +428,7 @@ def make_rki_figures(
 
     fig.suptitle("Real-World German RKI Hospitalization Evaluation: Vintage Completeness & National DE Nowcasting", fontsize=11.3, fontweight="bold")
     for ext in ("pdf", "png"):
-        fig.savefig(os.path.join(FIG_DIR, f"fig_04_rki_vintage_and_nowcast.{ext}"))
+        fig.savefig(os.path.join(FIG_DIR, f"fig_05_rki_vintage_and_nowcast.{ext}"))
     plt.close(fig)
 
     # Fig 5: 16 Federal States (128 Triangles) with Cluster-Bootstrap 95% CIs + Revision Stability
@@ -510,7 +510,7 @@ def make_rki_figures(
 
     fig.suptitle("16 German Federal States (128 State-Wave Triangles): Cluster-Robust Nowcasting & Revision Stability", fontsize=11.3, fontweight="bold")
     for ext in ("pdf", "png"):
-        fig.savefig(os.path.join(FIG_DIR, f"fig_05_rki_states_stability.{ext}"))
+        fig.savefig(os.path.join(FIG_DIR, f"fig_06_rki_states_stability.{ext}"))
     plt.close(fig)
 
 

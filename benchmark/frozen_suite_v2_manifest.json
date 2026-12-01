@@ -1,0 +1,62 @@
+{
+  "seed": 20270101,
+  "seed_crn_stream": 20270102,
+  "n_per_regime": 100,
+  "n_total": 1600,
+  "regimes": [
+    "P0_Base",
+    "P1_Step3",
+    "P2_Step6",
+    "P3_Step9",
+    "P4_Freeze3",
+    "P5_Freeze5",
+    "P6_Freeze7",
+    "P7_Step6Freeze5",
+    "P8_Drift",
+    "P9_Ascertain",
+    "P10_Weekday",
+    "P11_Overdisp",
+    "P12_All",
+    "S1_PiecewiseRt",
+    "S2_LogLinearRt",
+    "G1_GIMisspec"
+  ],
+  "n_reporting_regimes": 13,
+  "T_horizon": 84,
+  "delay_max": 21,
+  "sha256": "5fee5dab66040bbe887f78e5ba72a255194c9d2c23ccb3b28c230ece94f942fd",
+  "acceptance_rates": {
+    "base": 0.896,
+    "piecewise": 0.88,
+    "loglinear": 0.952,
+    "gi": 0.904
+  },
+  "crn_audit": {
+    "reporting_latent_identical": true,
+    "max_abs_cross_regime_diff": 0.0
+  },
+  "out_of_family_projection_residual_log": {
+    "piecewise": {
+      "max_abs_log": 0.6159247784361277,
+      "rms_log": 0.1255991086605662
+    },
+    "loglinear": {
+      "max_abs_log": 0.2976866620768789,
+      "rms_log": 0.03885844826253139
+    }
+  },
+  "summary_stats": {
+    "Rt_true_quantiles": [
+      0.5040193200111389,
+      1.0043059587478638,
+      1.7637666463851929
+    ],
+    "y_obs_max_quantiles": [
+      19.0,
+      1423.0,
+      305964.69999999995
+    ],
+    "frac_Rt_start_below_1": 0.4025,
+    "frac_Rt_recent_gt_1": 0.463125
+  }
+}

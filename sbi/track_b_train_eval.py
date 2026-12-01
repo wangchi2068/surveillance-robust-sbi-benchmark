@@ -421,10 +421,19 @@ def print_scoreboard(results: Dict[str, Any]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-train", action="store_true", help="Load existing checkpoints and run calibration + eval.")
+    parser.add_argument("--eval-out", default=None,
+                        help="Write results here instead of the tracked results/track_b_sbi.json.")
     args = parser.parse_args()
 
+    # Evaluation-only runs must not rewrite tracked checkpoints or results.
+    save_ckpt = not args.skip_train
+    out_results = args.eval_out or (
+        os.path.join(STUDY_DIR, "results", "reeval_track_b_sbi.json")
+        if args.skip_train else RESULTS_PATH
+    )
+
     os.makedirs(CKPT_DIR, exist_ok=True)
-    os.makedirs(os.path.dirname(RESULTS_PATH), exist_ok=True)
+    os.makedirs(os.path.dirname(out_results), exist_ok=True)
 
     torch.manual_seed(SEED_TORCH)
     np.random.seed(SEED_TORCH)
@@ -452,7 +461,8 @@ def main() -> None:
         )
         b3_ood_q95, b3_ood_med = b3.fit_ood(r0_cal["y_obs"], r0_cal["tri_feats"])
         print(f"[B3] R0_cal Mahalanobis OOD q95={b3_ood_q95:.3f}, median={b3_ood_med:.3f}", flush=True)
-        torch.save(b3.state_dict(), os.path.join(CKPT_DIR, "B3_Naive_NPE_Tri.pt"))
+        if save_ckpt:
+            torch.save(b3.state_dict(), os.path.join(CKPT_DIR, "B3_Naive_NPE_Tri.pt"))
 
         # 2. Train B4_Generic_Robust_NPE_Tri (Ward et al. 2022 RNPE on identical B3 embeddings)
         b4, b4_train_info = _train_b4_rnpe(
@@ -476,19 +486,21 @@ def main() -> None:
         b3.load_state_dict(torch.load(os.path.join(CKPT_DIR, "B3_Naive_NPE_Tri.pt"), weights_only=True))
         b3_ood_q95, b3_ood_med = b3.fit_ood(r0_cal["y_obs"], r0_cal["tri_feats"])
         print(f"[B3] R0_cal Mahalanobis OOD q95={b3_ood_q95:.3f}, median={b3_ood_med:.3f}", flush=True)
-        torch.save(b3.state_dict(), os.path.join(CKPT_DIR, "B3_Naive_NPE_Tri.pt"))
+        if save_ckpt:
+            torch.save(b3.state_dict(), os.path.join(CKPT_DIR, "B3_Naive_NPE_Tri.pt"))
         b3_train_info = prev_meta.get("B3_Naive_NPE_Tri", {}).get("training_meta", {"loaded_from_ckpt": True})
 
         b4 = WardRNPEJoint(frozen_encoder=copy.deepcopy(b3.encoder))
         b4.load_state_dict(torch.load(os.path.join(CKPT_DIR, "B4_Generic_Robust_NPE_Tri.pt"), weights_only=True))
         b4.ood.load_state_dict(copy.deepcopy(b3.ood.state_dict()))
-        torch.save(b4.state_dict(), os.path.join(CKPT_DIR, "B4_Generic_Robust_NPE_Tri.pt"))
+        if save_ckpt:
+            torch.save(b4.state_dict(), os.path.join(CKPT_DIR, "B4_Generic_Robust_NPE_Tri.pt"))
         b4_train_info = prev_meta.get("B4_Generic_Robust_NPE_Tri", {}).get("training_meta", {"loaded_from_ckpt": True})
 
         b5 = StructuredSurveillanceJointNPE(summary_dim=112, flow_layers=8, flow_hidden=176)
         b5.load_state_dict(
             torch.load(os.path.join(CKPT_DIR, "B5_Structured_Surveillance_NPE_Tri.pt"), weights_only=True),
-            strict=False,
+            strict=True,
         )
         b5_train_info = prev_meta.get("B5_Structured_Surveillance_NPE_Tri", {}).get("training_meta", {"loaded_from_ckpt": True})
 
@@ -531,7 +543,8 @@ def main() -> None:
     cal_info["genval_nc_cov90"] = float(sc_gv["nowcast_cov90"])
     cal_info["genval_rt84_mae"] = float(sc_gv["rt_full84_mae"])
     cal_info["genval_nc_rmae"] = float(sc_gv["nowcast_rel_mae"])
-    torch.save(b5.state_dict(), os.path.join(CKPT_DIR, "B5_Structured_Surveillance_NPE_Tri.pt"))
+    if save_ckpt:
+        torch.save(b5.state_dict(), os.path.join(CKPT_DIR, "B5_Structured_Surveillance_NPE_Tri.pt"))
 
     # 4. Evaluate all 3 models on frozen_suite_700.npz
     suite_path = os.path.join(BENCHMARK_DIR, "frozen_suite_700.npz")
@@ -568,11 +581,11 @@ def main() -> None:
         "B4_Generic_Robust_NPE_Tri": res_b4,
         "B5_Structured_Surveillance_NPE_Tri": res_b5,
     }
-    with open(RESULTS_PATH, "w", encoding="utf-8") as f:
+    with open(out_results, "w", encoding="utf-8") as f:
         json.dump(all_results, f, indent=2)
 
     print_scoreboard(all_results)
-    print(f"Saved Track B results to: {RESULTS_PATH}", flush=True)
+    print(f"Saved Track B results to: {out_results}", flush=True)
 
 
 if __name__ == "__main__":

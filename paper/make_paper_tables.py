@@ -802,7 +802,8 @@ def main() -> None:
     make_table_5_rki(rki)
     make_table_6_mcmc_gold(mcmc, tb_raw)
     make_supp_tables(models, vintage, rki, ablation, ta_raw, tb_raw, ab2x2, rnpe, mcmc)
-    print("Generated all 18 LaTeX tables (Tables 1-6 + S1-S12) cleanly in", TAB_DIR)
+    print("Generated 18 LaTeX tables (Tables 1-6 + S1-S12) in", TAB_DIR)
+    print("Table 7 and S13-S18 come from code/analysis_uncertainty.py; S19-S20 from code/make_support_tables.py")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,46 @@
+{
+  "note": "Aggregate agreement between the shipped per-outbreak scores and a rebuild with code/dump_per_outbreak.py, which draws an independent posterior sample sequence.",
+  "suite": "benchmark/frozen_suite_700.npz",
+  "max_abs_wis_diff": 0.0005,
+  "max_abs_coverage_diff_pp": 0.7,
+  "models": {
+    "A1_Likelihood_Spline": {
+      "wis": 5.3e-05,
+      "cov": 0.0048
+    },
+    "A2_Naive_NPE": {
+      "wis": 0.000412,
+      "cov": 0.0055
+    },
+    "A3_Generic_Robust_NPE": {
+      "wis": 0.000304,
+      "cov": 0.0013
+    },
+    "A4_Structured_Surveillance_NPE": {
+      "wis": 0.000137,
+      "cov": 0.0021
+    },
+    "B1_ChainLadder_Baseline": {
+      "wis": 4.6e-05,
+      "cov": 0.0003
+    },
+    "B2_Triangle_Likelihood": {
+      "wis": 2.9e-05,
+      "cov": 0.002
+    },
+    "B3_Naive_NPE_Tri": {
+      "wis": 0.000241,
+      "cov": 0.0065
+    },
+    "B4_Generic_Robust_NPE_Tri": {
+      "wis": 7.5e-05,
+      "cov": 0.0029
+    },
+    "B5_Structured_Surveillance_NPE_Tri": {
+      "wis": 0.000268,
+      "cov": 0.0024
+    }
+  },
+  "raw_max_abs_wis_diff": 0.000412,
+  "raw_max_abs_coverage_diff_pp": 0.65
+}

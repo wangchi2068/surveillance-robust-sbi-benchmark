@@ -3,7 +3,7 @@
 
     python make_support_tables.py <analysis_dir> <tables_dir>
 Inputs: analysis/prior_filter.json (analysis_prior_filter.py) and analysis/support_check_rerun.txt
-(the reviewer's check_support.py, re-run on a throw-away copy of the repository).
+(written by check_support.py, run on a throw-away copy of the repository).
 """
 from __future__ import annotations
 

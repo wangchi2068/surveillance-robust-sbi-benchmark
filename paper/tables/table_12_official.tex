@@ -1,0 +1,19 @@
+\begin{table}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Official \texttt{baselinenowcast} implementation (R package 0.2.2, 1,000 draws) on the same reporting triangles as the in-house comparators, with nowcast log-WIS and 90\% coverage. National rows are the 14 non-overlapping RKI windows and the state rows the 128 state--wave triangles. The synthetic rows are evaluated on the outbreaks where the official implementation converges, and the in-house numbers are recomputed on that same subset.}
+\label{tab:official}
+\begin{tabular}{lrrrrr}
+\toprule
+Panel & Official & $B_1$ & $B_2$ & $B_5$ & $n$ \\
+\midrule
+RKI National DE & 0.0563 (0.964) & 0.0356 (0.893) & 0.0413 (0.898) & 0.0359 (0.985) & 14 \\
+RKI 16 states & 0.0815 (0.944) & 0.0722 (0.914) & 0.0751 (0.888) & 0.0683 (0.923) & 128 \\
+\addlinespace
+Synthetic stationary & 0.0417 (0.941) & 0.0347 (0.965) & 0.0428 (0.843) & 0.0457 (0.981) & 89 \\
+Synthetic $+9$\,d step & 0.6385 (0.976) & 0.0954 (0.913) & 0.1004 (0.763) & 0.1344 (0.816) & 63 \\
+Synthetic 7-day freeze & 0.2477 (0.863) & 0.2527 (0.563) & 0.2489 (0.461) & 0.2116 (0.624) & 88 \\
+\bottomrule
+\end{tabular}
+\end{table}

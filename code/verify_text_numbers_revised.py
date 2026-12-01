@@ -236,8 +236,10 @@ def main() -> None:
         "table_s18_hmc_paired",
         "table_s19_prior_filter",
         "table_s20_support_check",
+        "table_s21_v2_wis",
+        "table_s22_v2_cov",
     ]
-    checks.append(("Supplementary sequential table order S1..S20", supp_inputs == expected_supp_order, f"found={supp_inputs}"))
+    checks.append(("Supplementary sequential table order S1..S22", supp_inputs == expected_supp_order, f"found={supp_inputs}"))
 
     # 6. Exact single-line checks across ALL 18 tables
     mc_syn = mcmc["synthetic_70_subset"]

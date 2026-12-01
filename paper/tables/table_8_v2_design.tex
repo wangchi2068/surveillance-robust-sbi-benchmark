@@ -1,0 +1,29 @@
+\begin{table}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Version-2 suite design. One batch of 100 latent epidemics is shared by the thirteen reporting regimes, so a regime contrast is a within-outbreak contrast; the three truth-family regimes generate their own latent epidemics because their $R_t$ path is the treatment. Reporting regimes share the weekday phase and the freeze positions. The negative-binomial count noise is drawn independently per regime, because rejection sampling cannot be coupled exactly. Seed 20270101; SHA-256 \nolinkurl{5fee5dab66040bbe}$\ldots$.}
+\label{tab:v2_design}
+\begin{tabular}{llp{6.4cm}}
+\toprule
+Regime & Factor & Level \\
+\midrule
+\texttt{P0\_Base} & -- & stationary reference \\
+\texttt{P1\_Step3} & Delay step & $+3$\,d at day 42 \\
+\texttt{P2\_Step6} & Delay step & $+6$\,d at day 42 \\
+\texttt{P3\_Step9} & Delay step & $+9$\,d at day 42 \\
+\texttt{P4\_Freeze3} & Freeze & 3-day freeze, 12\% retained \\
+\texttt{P5\_Freeze5} & Freeze & 5-day freeze, 12\% retained \\
+\texttt{P6\_Freeze7} & Freeze & 7-day freeze, 12\% retained \\
+\texttt{P7\_Step6Freeze5} & Step + freeze & $+6$\,d and 5-day freeze \\
+\texttt{P8\_Drift} & Delay drift & $2.5\to7.5$\,d logistic \\
+\texttt{P9\_Ascertain} & Ascertainment & $0.42\to0.15$ logistic \\
+\texttt{P10\_Weekday} & Weekday & fixed weekday profile \\
+\texttt{P11\_Overdisp} & Overdispersion & $\phi=10$ vs $60$ \\
+\texttt{P12\_All} & Combined & drift $+$ ascertainment $+$ weekday $+$ overdispersion \\
+\texttt{S1\_PiecewiseRt} & Truth family & piecewise-constant $R_t$, one intervention \\
+\texttt{S2\_LogLinearRt} & Truth family & log-linear $R_t$ with seasonal modulation \\
+\texttt{G1\_GIMisspec} & Transmission & data from $\mathrm{GI}(6.8,3.6)$, models assume $\mathrm{GI}(4.8,2.3)$ \\
+\bottomrule
+\end{tabular}
+\end{table}

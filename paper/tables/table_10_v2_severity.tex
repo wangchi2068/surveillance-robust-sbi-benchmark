@@ -1,0 +1,22 @@
+\begin{table}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Severity response curves, as paired differences against the stationary reference regime on the same latent epidemics. Entries are $B_5$ and $B_2$ recent-14-day $R_t$ WIS and 90\% coverage change (percentage points) at each severity level, with 95\% bootstrap intervals over outbreaks. The last column is the difference-in-differences, the change in the $B_5-B_2$ gap relative to the base regime; a positive entry means $B_5$ degrades faster.}
+\label{tab:v2_severity}
+\begin{tabular}{lrrrrr}
+\toprule
+Severity & $B_5$ $\Delta$WIS & $B_5$ $\Delta$cov (pp) & $B_2$ $\Delta$WIS & $B_2$ $\Delta$cov (pp) & $B_5-B_2$ interaction \\
+\midrule
+\multicolumn{6}{l}{\textit{Delay step (mean delay after day 42)}} \\
+$+3$\,d at day 42 & +0.0066 [+0.0016, +0.0125] & +0.5 & +0.0077 [+0.0018, +0.0145] & $-$2.0 & $-$0.0011 [$-$0.0062, +0.0037] \\
+$+6$\,d at day 42 & +0.0076 [+0.0033, +0.0120] & +0.9 & +0.0085 [+0.0028, +0.0149] & $-$2.1 & $-$0.0009 [$-$0.0064, +0.0044] \\
+$+9$\,d at day 42 & +0.0141 [+0.0080, +0.0206] & +0.3 & +0.0068 [+0.0011, +0.0124] & $-$1.8 & +0.0073 [+0.0001, +0.0144] \\
+\addlinespace
+\multicolumn{6}{l}{\textit{Reporting freeze duration (12\% retained)}} \\
+3-day freeze, 12\% retained & +0.0014 [$-$0.0009, +0.0038] & $-$0.1 & $-$0.0010 [$-$0.0058, +0.0036] & $-$3.3 & +0.0024 [$-$0.0019, +0.0069] \\
+5-day freeze, 12\% retained & +0.0020 [$-$0.0027, +0.0066] & $-$0.4 & +0.0041 [$-$0.0051, +0.0123] & $-$7.7 & $-$0.0021 [$-$0.0087, +0.0051] \\
+7-day freeze, 12\% retained & +0.0466 [+0.0254, +0.0716] & $-$16.8 & +0.0677 [+0.0408, +0.0975] & $-$24.2 & $-$0.0210 [$-$0.0322, $-$0.0094] \\
+\bottomrule
+\end{tabular}
+\end{table}
