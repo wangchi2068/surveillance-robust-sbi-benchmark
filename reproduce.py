@@ -8,12 +8,16 @@ Runs:
   3. Empirical RKI vintage audit check (`real_data/audit_rki_vintages.py`)
   4. Auxiliary experiment JSON integrity check (`ablation_2x2`, `rnpe_sweep`, `mcmc_gold`)
   4b. Deterministic regeneration of the version-2 suite (`benchmark/freeze_benchmark_v2.py`)
-  5. Deterministic regeneration check of the base LaTeX tables (`paper/make_paper_tables.py`)
-  5b. Regeneration of Table 7 and S13-S18 from the per-outbreak scores, compared with the
+  4c. Benjamini-Hochberg family over the pairwise contrasts (`code/analysis_multiplicity.py`)
+  4d. Replay severity table (`code/make_replay_table.py`)
+  5. Deterministic regeneration of the base LaTeX tables (`paper/make_paper_tables.py`)
+  5b. Regeneration of Table 6 and S13-S18 from the per-outbreak scores, compared with the
       shipped tables (`code/analysis_uncertainty.py`)
   5c. Rebuild the version-2 tables (`code/make_v2_tables.py`)
-  6. Manuscript numeric alignment, BibTeX bijectivity, added-claim and version-2 checks
-     (`code/verify_text_numbers_revised.py`, `code/verify_new_claims.py`, `code/verify_v2_numbers.py`)
+  5d. Rebuild the training-seed tables (`code/make_seed_tables.py`)
+  6. Verifiers, run last so that they see the output of any optional step
+     (`code/verify_text_numbers_revised.py`, `code/verify_new_claims.py`,
+     `code/verify_v2_numbers.py`, `code/verify_seed_numbers.py`)
 
 Optional flags:
   --with-baselines   Re-run deterministic/seeded baselines (`B1`, `B2`) and assert numerical
@@ -23,6 +27,8 @@ Optional flags:
   --with-rki         Re-run full zero-shot 9-model RKI evaluation (`real_data/eval_rki_all.py`, needs `.venv`)
   --with-v2          Re-evaluate the nine estimators on the version-2 suite, redo the paired analysis
                      and rebuild its tables (needs `.venv`)
+  --with-seeds       Re-evaluate the 25 sweep checkpoints on both suites, redo the seed-variance
+                     analysis and rebuild its tables (needs `.venv` and the sweep checkpoints)
 """
 from __future__ import annotations
 
@@ -30,6 +36,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 
@@ -131,6 +138,7 @@ def check_added_tables() -> None:
         fresh = open(os.path.join(gen, f), encoding="utf-8").read().strip()
         shipped = open(os.path.join(ROOT, "paper", "tables", f), encoding="utf-8").read().strip()
         assert fresh == shipped, f"{f} differs from the shipped table"
+    shutil.rmtree(tmp, ignore_errors=True)
     print(f"  [OK] {len(names)} added tables reproduce byte for byte")
 
 
@@ -139,6 +147,8 @@ def main() -> None:
     ap.add_argument("--with-baselines", action="store_true", help="Re-run Track B baselines B1/B2 on frozen benchmark and assert agreement")
     ap.add_argument("--with-sbi-eval", action="store_true", help="Re-evaluate committed Track B SBI checkpoints & conformal ablation (needs PyTorch)")
     ap.add_argument("--with-rki", action="store_true", help="Re-run zero-shot 9-model RKI evaluation (needs PyTorch)")
+    ap.add_argument("--with-seeds", action="store_true",
+                    help="Re-evaluate the training-seed sweep checkpoints and redo the seed-variance analysis (needs PyTorch and the sweep checkpoints)")
     ap.add_argument("--with-v2", action="store_true", help="Re-freeze the version-2 paired suite, re-evaluate the nine estimators and rebuild its tables (needs PyTorch)")
     ap.add_argument("--torch-python", default=None, help="Python executable with PyTorch, NumPy, SciPy and Pandas for optional full checks")
     args = ap.parse_args()
@@ -146,19 +156,21 @@ def main() -> None:
     py = sys.executable
     if args.torch_python:
         os.environ["T2_TORCH_PYTHON"] = args.torch_python
-    venv_py = _resolve_torch_python(py) if (args.with_sbi_eval or args.with_rki or args.with_v2) else py
+    venv_py = _resolve_torch_python(py) if (args.with_sbi_eval or args.with_rki or args.with_v2 or args.with_seeds) else py
 
     run_step([py, "-B", "benchmark/test_benchmark_contracts.py"], "1. Frozen Benchmark Contracts")
     run_step([py, "-B", "tests/test_core.py"], "2. Core Unit Tests")
     run_step([py, "-B", "real_data/audit_rki_vintages.py"], "3. Empirical RKI Vintage Audit")
     check_auxiliary_jsons()
     run_step([py, "-B", "benchmark/freeze_benchmark_v2.py"], "4b. Version-2 Suite Regeneration")
+    run_step([py, "-B", "code/analysis_multiplicity.py"], "4c. Multiplicity (BH) Analysis")
+    run_step([py, "-B", "code/make_replay_table.py"], "4d. Replay Severity Table")
     run_step([py, "-B", "paper/make_paper_tables.py"], "5. Regenerate Base LaTeX Tables (1-6, S1-S12)")
     check_added_tables()
     run_step([py, "-B", "code/make_v2_tables.py"], "5c. Version-2 Tables")
-    run_step([py, "-B", "code/verify_text_numbers_revised.py"], "6a. Revised Manuscript Numbers & BibTeX")
-    run_step([py, "-B", "code/verify_new_claims.py"], "6b. Added-Claim Verification")
-    run_step([py, "-B", "code/verify_v2_numbers.py"], "6c. Version-2 Numbers")
+    run_step([py, "-B", "code/make_seed_tables.py"], "5d. Training-Seed Tables")
+    run_step([py, "-B", "code/make_support_tables.py", "results/review_round2_analysis",
+              "paper/tables"], "5e. Support Tables (S19-S20)")
 
     if args.with_baselines:
         run_step([py, "-B", "baselines/track_b_chainladder.py"], "7a. Baseline B1 Chain-Ladder")
@@ -171,16 +183,27 @@ def main() -> None:
         eval_out = os.path.join(tempfile.mkdtemp(prefix="t2_reeval_"), "track_b_sbi.json")
         run_step([venv_py, "-B", "sbi/track_b_train_eval.py", "--skip-train", "--eval-out", eval_out],
                  "8a. Track B SBI Checkpoint Eval")
+        shutil.rmtree(os.path.dirname(eval_out), ignore_errors=True)
         run_step([venv_py, "-B", "results/conformal_ablation.py"], "8b. Conformal Ablation Eval")
 
     if args.with_rki:
         run_step([venv_py, "-B", "real_data/eval_rki_all.py"], "9. Zero-Shot RKI 9-Model Evaluation")
 
+    if args.with_seeds:
+        run_step([venv_py, "-B", "code/eval_seed_sweep.py", "--force"], "11a. Seed-Sweep Checkpoint Evaluation")
+        run_step([py, "-B", "code/analysis_seed_variance.py"], "11b. Seed-Variance Analysis")
+        run_step([py, "-B", "code/make_seed_tables.py"], "11c. Rebuild Seed Tables")
+
     if args.with_v2:
         run_step([venv_py, "-B", "code/eval_v2_suite.py"], "10a. Nine-Estimator Evaluation on the v2 Suite")
         run_step([py, "-B", "code/analysis_v2.py"], "10b. Paired v2 Analysis")
         run_step([py, "-B", "code/make_v2_tables.py"], "10c. Rebuild v2 Tables")
-        run_step([py, "-B", "code/verify_v2_numbers.py"], "10d. Verify v2 Numbers")
+
+    # Verifiers run last so that they see the output of any optional step above.
+    run_step([py, "-B", "code/verify_text_numbers_revised.py"], "12a. Revised Manuscript Numbers & BibTeX")
+    run_step([py, "-B", "code/verify_new_claims.py"], "12b. Added-Claim Verification")
+    run_step([py, "-B", "code/verify_v2_numbers.py"], "12c. Version-2 Numbers")
+    run_step([py, "-B", "code/verify_seed_numbers.py"], "12d. Training-Seed Numbers")
 
     print("\nALL REPRODUCIBILITY & CONSISTENCY CHECKS PASSED.")
 

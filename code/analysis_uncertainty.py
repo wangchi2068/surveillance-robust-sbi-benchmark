@@ -396,7 +396,7 @@ def main() -> None:
         write(fname, "\n".join(lines))
 
     cap_boot = ("point estimate [95\\% percentile interval] from {n:,} regime-stratified outbreak-level bootstrap resamples; "
-                "each model was trained once, so the intervals do not include training-run variability").format(n=NBOOT)
+                "the shipped checkpoints are single training runs, so the intervals do not include training-run variability").format(n=NBOOT)
     model_table("table_s14_model_ci_rt.tex", "tab:s14_ci_rt",
                 f"Overall $R_t$ scores on the benchmark ($N=700$): {cap_boot}. Coverage in percent.",
                 [("wis14", "$R_t^{14}$ WIS"), ("cov90_14", "$R_t^{14}$ cov.\\ (\\%)"), ("wis84", "$R_t^{84}$ WIS")],

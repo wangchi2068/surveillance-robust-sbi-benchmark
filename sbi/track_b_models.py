@@ -357,9 +357,12 @@ class StructuredSurveillanceEncoder(nn.Module):
     including explicit chain-ladder preliminary uplift feature log1p(y_obs[-14:] / F_hat).
     """
 
-    def __init__(self, summary_dim: int = 112) -> None:
+    def __init__(self, summary_dim: int = 112, ablate_cl: bool = False) -> None:
         super().__init__()
         self.summary_dim = summary_dim
+        # Ablation switch: remove every chain-ladder-derived input while keeping
+        # the architecture (and therefore the weight shapes) unchanged.
+        self.ablate_cl = bool(ablate_cl)
         self.register_buffer("tri_mean", torch.zeros(D_TRI_FEATURES))
         self.register_buffer("tri_std", torch.ones(D_TRI_FEATURES))
         self.register_buffer("scl_mean", torch.zeros(6 + 2 * D_ZCOMP))
@@ -403,9 +406,8 @@ class StructuredSurveillanceEncoder(nn.Module):
             nn.Linear(160, summary_dim),
         )
 
-    @staticmethod
     def _build_features(
-        y_obs: torch.Tensor, tri_feats: torch.Tensor
+        self, y_obs: torch.Tensor, tri_feats: torch.Tensor
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         log_y = torch.log1p(y_obs.clamp(min=0.0))
         scale_m = log_y[:, :63].mean(dim=1, keepdim=True)
@@ -417,6 +419,14 @@ class StructuredSurveillanceEncoder(nn.Module):
         y_cl_rec = y_obs[:, -D_ZCOMP:].clamp(min=0.0) / f_hat_rec
         log_y_cl_rec = torch.log1p(y_cl_rec)
         z_cl = torch.clamp(log_y_cl_rec - log_y[:, -D_ZCOMP:], min=0.0, max=Z_COMP_MAX)
+
+        if self.ablate_cl:
+            # Remove every chain-ladder-derived input: the uplift channel, the
+            # chain-ladder reconstruction in the temporal branch, and the three
+            # CL scalars. Weight shapes are unchanged, so the ablation is a pure
+            # information removal rather than an architecture change.
+            log_y_cl_rec = log_y[:, -D_ZCOMP:]
+            z_cl = torch.zeros_like(z_cl)
 
         cl_rel_14 = log_y_cl_rec - scale_m
         cl_rec_mean_rel = log_y_cl_rec.mean(dim=1, keepdim=True) - scale_m
@@ -789,9 +799,10 @@ class StructuredSurveillanceJointNPE(nn.Module):
       - Mahalanobis OOD detector on fused (summary, tri_feats) with cal_q95 threshold.
     """
 
-    def __init__(self, summary_dim: int = 112, flow_layers: int = 8, flow_hidden: int = 176) -> None:
+    def __init__(self, summary_dim: int = 112, flow_layers: int = 8, flow_hidden: int = 176,
+                 ablate_cl: bool = False) -> None:
         super().__init__()
-        self.encoder = StructuredSurveillanceEncoder(summary_dim=summary_dim)
+        self.encoder = StructuredSurveillanceEncoder(summary_dim=summary_dim, ablate_cl=ablate_cl)
         self.theta_flow = ConditionalAffineFlow(
             dim=D_THETA,
             context_dim=summary_dim,

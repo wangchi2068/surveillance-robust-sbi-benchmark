@@ -6,10 +6,11 @@
 - `sbi/`: Count-Only (`A2–A4`) and Count+Triangle (`B3–B5`) conditional normalizing flows + unilateral split-conformal calibration + Mahalanobis OOD scoring (`checkpoints_a/`, `checkpoints_b/`), plus the 2x2 encoder-versus-nuisance ablation (`ablation_encoder_nuisance.py`, `checkpoints_ablation/`) and 12-point ZCA-whitened closed-form post-hoc RNPE sweep (`run_rnpe_sweep.py`).
 - `real_data/`: Pinned German RKI COVID-19 hospitalization reporting triangle (`data_manifest.json`), empirical vintage and lag-0 delay-shape audit (`audit_rki_vintages.py`), non-overlapping National DE (14 windows) and 16-State x 8-wave panels (`build_rki_panels.py`), zero-shot + adversarial RKI evaluation with two-way cluster bootstrapping (`eval_rki_all.py`), and the official `baselinenowcast` comparison (`run_baselinenowcast.R`, `code/eval_official_baseline.py`).
 - `results/`: Locked master scoreboard (`step2_master_scoreboard.json`, `step2_tables.csv`), RKI evaluation (`step3_rki_results.json`), paired conformal ablation (`conformal_ablation.py`, `conformal_ablation.json`), 2x2 ablation (`ablation_2x2_encoder_nuisance.json`), ZCA-RNPE sweep (`rnpe_sweep.json`), and MCMC gold comparator (`mcmc_gold_results.json`).
-- `paper/`: Manuscript (`paper.pdf`, 43 pages), supplementary appendix (`supplementary.pdf`, 14 pages), sources under `paper/sections/`, main Tables 1–12 plus supplementary Tables S1–S22 under `paper/tables/`, and figures (`fig_01`–`fig_06`).
+- `paper/`: Manuscript (`paper.pdf`, 46 pages), supplementary appendix (`supplementary.pdf`, 15 pages), sources under `paper/sections/`, main Tables 1–13 plus supplementary Tables S1–S25 under `paper/tables/`, and figures (`fig_01`–`fig_06`).
 - `results/review_round2_analysis/`: per-outbreak scores and bootstrap/support inputs used for Tables 6–7 and S13–S20. Rebuild paired analyses with `code/analysis_uncertainty.py`; the inputs are re-evaluated shipped checkpoints, not new training runs.
 - `results/review_round3/`: version-2 suite outputs. `per_outbreak/` holds the per-outbreak scores of all nine estimators, `v2_scoreboard.json` and `v2_analysis.json` the regime and paired summaries, and `official_baseline_*.json` + `official/` the official `baselinenowcast` comparison. Rebuild with `code/eval_v2_suite.py`, `code/analysis_v2.py`, `code/make_v2_tables.py`.
-- `tests/` & `code/`: Unit tests (`test_core.py`), the original `verify_text_numbers.py`, the current manuscript checks (`verify_text_numbers_revised.py`, `verify_new_claims.py`, `verify_v2_numbers.py`), the per-outbreak dumper (`dump_per_outbreak.py`), and the training-support and prior-filter checks (`check_support.py`, `analysis_prior_filter.py`).
+- `tests/` & `code/`: Unit tests (`test_core.py`), the original `verify_text_numbers.py`, the current manuscript checks (`verify_text_numbers_revised.py`, `verify_new_claims.py`, `verify_v2_numbers.py`, `verify_seed_numbers.py`), the per-outbreak dumper (`dump_per_outbreak.py`), the training-support and prior-filter checks (`check_support.py`, `analysis_prior_filter.py`), and the training-seed sweep (`sbi/train_seed_sweep.py`, `code/eval_seed_sweep.py`, `code/analysis_seed_variance.py`) with the multiplicity analysis (`code/analysis_multiplicity.py`).
+- `sbi/checkpoints_sweep/`: five arms (B5, B5 without chain-ladder input, equal-budget shared encoder, A4, A_Simple) trained with five seeds each; `results/review_round4/` holds their per-outbreak scores, the seed-variance summary and the Benjamini-Hochberg table.
 
 ## Quick Start & Verification Scope
 Create a Python 3.11+ environment and install dependencies:
@@ -22,17 +23,18 @@ The default checks are consistency and regeneration checks, not a re-run of the 
 2. Five core unit tests (`tests/test_core.py`);
 3. Empirical RKI vintage audit against the pinned raw CSV (`real_data/audit_rki_vintages.py`);
 4. Auxiliary experiment JSON integrity (`ablation_2x2`, `rnpe_sweep`, `mcmc_gold`);
-5. Deterministic regeneration of the version-2 suite and its SHA-256 (`benchmark/freeze_benchmark_v2.py`);
-6. Regeneration of the base tables (1–6, S1–S12) from committed JSONs (`paper/make_paper_tables.py`);
+5. Deterministic regeneration of the version-2 suite and its SHA-256 (`benchmark/freeze_benchmark_v2.py`), the multiplicity analysis (`code/analysis_multiplicity.py`) and the replay severity table (`code/make_replay_table.py`);
+6. Regeneration of the base tables from committed JSONs (`paper/make_paper_tables.py`);
 7. Regeneration of Table 7 and S13–S18 from the committed per-outbreak scores, compared byte for byte with the shipped tables (`code/analysis_uncertainty.py`);
-8. Rebuild and verification of the version-2 tables (`code/make_v2_tables.py`, `code/verify_v2_numbers.py`);
-9. Manuscript numeric, structural and citation checks (`code/verify_text_numbers_revised.py`, `code/verify_new_claims.py`).
+8. Rebuild and verification of the version-2 and training-seed tables (`code/make_v2_tables.py`, `code/make_seed_tables.py`);
+9. Manuscript numeric, structural and citation checks, run last (`code/verify_text_numbers_revised.py`, `code/verify_new_claims.py`, `code/verify_v2_numbers.py`, `code/verify_seed_numbers.py`).
 
 Optional flags, and what they actually run:
 - `--with-baselines` (about 2 min): re-runs `B1`/`B2` and asserts numerical agreement (`<= 1e-3`) against `step2_master_scoreboard.json`;
 - `--with-sbi-eval` (about 4 min): re-calibrates and re-evaluates the committed `.pt` checkpoints (`track_b_train_eval.py --skip-train --eval-out <tmp>`, `conformal_ablation.py`); evaluation-only runs no longer rewrite tracked checkpoints or results;
 - `--with-rki` (about 3 min): re-runs the zero-shot + adversarial 9-model RKI evaluation (`eval_rki_all.py`);
-- `--with-v2` (about 10 min): re-freezes the version-2 suite, re-evaluates all nine estimators on it, redoes the paired analysis and rebuilds its tables (`code/eval_v2_suite.py`, `code/analysis_v2.py`).
+- `--with-v2` (about 10 min): re-evaluates all nine estimators on the version-2 suite, redoes the paired analysis and rebuilds its tables (`code/eval_v2_suite.py`, `code/analysis_v2.py`);
+- `--with-seeds` (about 25 min): re-evaluates all 25 sweep checkpoints on both suites (`--force`), then redoes the seed-variance analysis and tables (`code/eval_seed_sweep.py`, `code/analysis_seed_variance.py`).
 
 The optional R and official-baseline step is not part of `reproduce.py` because it needs CRAN. With R >= 4.1 and `baselinenowcast` 0.2.2 installed:
 ```bash

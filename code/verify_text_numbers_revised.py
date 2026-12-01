@@ -208,7 +208,7 @@ def main() -> None:
     m2, l2, u2 = fmt_ci(contr["B5_minus_B2_nc21_wis"])
     check_regex(
         res_txt,
-        rf"\$B_5\$ significantly beats \$B_3\$ \(\${m3}\$, \$\[{l3}, {u3}\]\$\) and \$B_4\$ \(\${m4}\$, \$\[{l4}, {u4}\]\$\) while showing statistical parity with \$B_1\$ \(\${m1}\$, \$\[{l1}, {u1}\]\$\) and \$B_2\$ \(\${m2}\$, \$\[{l2}, {u2}\]\$",
+        rf"\$B_5\$ significantly beats \$B_3\$ \(\${m3}\$, \$\[{l3}, {u3}\]\$\) and \$B_4\$ \(\${m4}\$, \$\[{l4}, {u4}\]\$\) while showing parity with \$B_1\$ \(\${m1}\$, \$\[{l1}, {u1}\]\$\) and \$B_2\$ \(\${m2}\$, \$\[{l2}, {u2}\]\$",
         "Results 16-State two-way cluster CIs",
         checks,
     )
@@ -238,8 +238,11 @@ def main() -> None:
         "table_s20_support_check",
         "table_s21_v2_wis",
         "table_s22_v2_cov",
+        "table_s23_seed_contrasts",
+        "table_s24_multiplicity",
+        "table_s25_replay_severity",
     ]
-    checks.append(("Supplementary sequential table order S1..S22", supp_inputs == expected_supp_order, f"found={supp_inputs}"))
+    checks.append(("Supplementary sequential table order S1..S25", supp_inputs == expected_supp_order, f"found={supp_inputs}"))
 
     # 6. Exact single-line checks across ALL 18 tables
     mc_syn = mcmc["synthetic_70_subset"]

@@ -197,7 +197,6 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="A1,A2,A3,A4,B1,B2,B3,B4,B5")
     ap.add_argument("--limit", type=int, default=0, help="subset of outbreaks (smoke test)")
-    ap.add_argument("--skip-existing", action="store_true")
     ap.add_argument("--merge", action="store_true", help="merge into an existing scoreboard")
     args = ap.parse_args()
     wanted = {MODEL_CODES[c.strip()] if c.strip() in MODEL_CODES else c.strip()

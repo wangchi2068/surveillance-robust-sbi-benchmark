@@ -1,0 +1,10 @@
+{
+  "arm": "B5",
+  "seed": 1,
+  "seconds": 1441.8471118999878,
+  "train_info": {
+    "best_val_nll": -36.96640887451172,
+    "best_epoch": 50,
+    "train_time_sec": 1440.4870740999468
+  }
+}

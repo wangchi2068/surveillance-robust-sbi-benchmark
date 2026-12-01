@@ -16,8 +16,6 @@ import sys
 
 sys.dont_write_bytecode = True
 
-import numpy as np
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAPER = os.path.join(ROOT, "paper")
 RES = os.path.join(ROOT, "results", "review_round3")
@@ -66,19 +64,6 @@ def per(name):
                                      allow_pickle=True).items()}
 
 
-b5, b2 = per("B5_Structured_Surveillance_NPE_Tri"), per("B2_Triangle_Likelihood")
-reg = b5["regime"]
-rng = np.random.default_rng(11)
-idx_by = [np.where(reg == r)[0] for r in dict.fromkeys(reg)]
-
-
-def pooled(metric, a=b5, b=b2, boot=5000):
-    d = a[metric] - b[metric]
-    bs = np.array([np.concatenate([d[rng.choice(ix, len(ix))] for ix in idx_by]).mean()
-                   for _ in range(boot)])
-    return float(d.mean()), float(np.quantile(bs, 0.025)), float(np.quantile(bs, 0.975))
-
-
 # 1. Design facts.
 chk("v2 suite hash in methods", man["sha256"] in all_tex, man["sha256"][:12])
 chk("v2 seed in methods", "20270101" in prose)
@@ -87,10 +72,13 @@ chk("out-of-family residuals quoted", "0.62" in prose and "0.30" in prose,
     str(man["out_of_family_projection_residual_log"]))
 
 # 2. Pooled paired contrast (prose only).
-m, lo, hi = pooled("wis14")
+cj = ana["contrasts"]["B5_Structured_Surveillance_NPE_Tri_minus_B2_Triangle_Likelihood"]
+_v = cj["wis14"]
+m, lo, hi = _v["mean"], _v["ci"][0], _v["ci"][1]
 chk("pooled B5-B2 WIS14", seq(prose, [f"{m:+.4f}", f"{lo:+.4f}", f"{hi:+.4f}"]),
     f"{m:+.4f} {lo:+.4f} {hi:+.4f}")
-mc, loc, hic = pooled("cov90_14")
+_v = cj["cov90_14"]
+mc, loc, hic = _v["mean"], _v["ci"][0], _v["ci"][1]
 chk("pooled coverage advantage", f"{100*mc:.1f}" in prose and f"{100*loc:.1f} to {100*hic:.1f}" in prose,
     f"{100*mc:.1f} [{100*loc:.1f}, {100*hic:.1f}]")
 
@@ -157,6 +145,17 @@ for grp, label in (("Freeze", "freeze"), ("OutOfFamilyTruth", "out-of-family")):
     chk(f"abstract v2 {label}",
         seq(abstract, [f"{e['mean']:+.4f}", f"{e['ci'][0]:.4f}", f"{e['ci'][1]:.4f}"], window=200),
         f"{e['mean']:+.4f}")
+
+# 6b. RKI replay severity sweep.
+replay = json.load(open(os.path.join(ROOT, "results", "step3_rki_results.json"), encoding="utf-8"))["adversarial_rki_replay"]
+for key, b5v, b1v in (("HolidayFreeze_AtEval_r30", None, None), ("HolidayFreeze_AtEval_r05", None, None),
+                      ("AbruptDelayShift_2d", None, None), ("AbruptDelayShift_5d", None, None)):
+    v5 = replay[key]["by_model"]["B5_Structured_Surveillance_NPE_Tri"]["nowcast_21d_log_wis"]
+    v1 = replay[key]["by_model"]["B1_ChainLadder_Baseline"]["nowcast_21d_log_wis"]
+    chk(f"replay {key}", f"{v5:.4f}" in all_tex and f"{v1:.4f}" in all_tex, f"{v5:.4f}/{v1:.4f}")
+for key in ("HolidayFreeze_AtEval_r30", "HolidayFreeze_AtEval", "HolidayFreeze_AtEval_r05"):
+    cov = replay[key]["by_model"]["B5_Structured_Surveillance_NPE_Tri"]["nowcast_21d_cov90"]
+    chk(f"replay coverage {key}", f"{100*cov:.1f}" in all_tex, f"{100*cov:.1f}")
 
 # 7b. The standalone dumper agreement quoted in the supplement.
 agr = json.load(open(os.path.join(RES, "dumper_agreement.json"), encoding="utf-8"))

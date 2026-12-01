@@ -175,7 +175,8 @@ def main() -> None:
              "bootstrap intervals over outbreaks. The last column is the difference-in-differences, "
              "the change in the $B_5-B_2$ gap relative to the base regime; a positive entry means "
              "$B_5$ degrades faster.}",
-             "\\label{tab:v2_severity}", "\\begin{tabular}{lrrrrr}", "\\toprule",
+             "\\label{tab:v2_severity}", "\\resizebox{\\textwidth}{!}{%",
+             "\\begin{tabular}{lrrrrr}", "\\toprule",
              "Severity & $B_5$ $\\Delta$WIS & $B_5$ $\\Delta$cov (pp) & $B_2$ $\\Delta$WIS & "
              "$B_2$ $\\Delta$cov (pp) & $B_5-B_2$ interaction \\\\",
              "\\midrule",
@@ -196,7 +197,7 @@ def main() -> None:
         lines.append(f"{REGIME_DESC[reg][1]} & {ci(e5['wis14'])} & {signed(100*e5['cov90_14']['mean'],1)} & "
                      f"{ci(e2_['wis14'])} & {signed(100*e2_['cov90_14']['mean'],1)} & "
                      f"{signed(it[0])} [{signed(it[1])}, {signed(it[2])}] \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
     write("table_10_v2_severity.tex", lines)
 
     # ---------------- Table 11: out-of-family ----------------

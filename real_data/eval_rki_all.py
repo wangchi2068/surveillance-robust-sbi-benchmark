@@ -427,7 +427,7 @@ def make_rki_figures(
         ax_c.legend(frameon=False, fontsize=7.0, ncol=2, loc="upper left")
 
     fig.suptitle("Real-World German RKI Hospitalization Evaluation: Vintage Completeness & National DE Nowcasting", fontsize=11.3, fontweight="bold")
-    for ext in ("pdf", "png"):
+    for ext in ("png",):
         fig.savefig(os.path.join(FIG_DIR, f"fig_05_rki_vintage_and_nowcast.{ext}"))
     plt.close(fig)
 
@@ -509,7 +509,7 @@ def make_rki_figures(
     ax.legend(frameon=False, fontsize=8.0, loc="lower left")
 
     fig.suptitle("16 German Federal States (128 State-Wave Triangles): Cluster-Robust Nowcasting & Revision Stability", fontsize=11.3, fontweight="bold")
-    for ext in ("pdf", "png"):
+    for ext in ("png",):
         fig.savefig(os.path.join(FIG_DIR, f"fig_06_rki_states_stability.{ext}"))
     plt.close(fig)
 
@@ -754,28 +754,38 @@ def main() -> None:
     st_yf21_14 = panels["st_y_fin_21d"][:, -14:].astype(np.float64)
     st_retro = panels["st_rt_retro_med"].astype(np.float64)
 
-    # Perturbation 1: Holiday reporting freeze overlapping evaluation day t=83 (85% held back on r in [80, 82])
-    T_freeze = st_T_base.copy()
+    # Perturbation family: a holiday freeze at three retention levels and an
+    # abrupt delay shift at three magnitudes. The reference levels keep the
+    # original names and seeds, so the reported reference recovery is unchanged.
     t_idx_g, d_idx_g = np.meshgrid(np.arange(84), np.arange(22), indexing="ij")
     r_idx_g = t_idx_g + d_idx_g
     freeze_mask = (r_idx_g >= 80) & (r_idx_g <= 82) & TRUNC_MASK
-    T_freeze[:, freeze_mask] = np.floor(0.15 * T_freeze[:, freeze_mask])
-    y_freeze = T_freeze.sum(axis=-1)
 
-    # Perturbation 2: Abrupt +3d delay shift on recent 14 days (re-truncated at t+d <= 83)
-    T_shift = st_T_base.copy()
-    T_rec_shifted = np.zeros((st_T_base.shape[0], 14, 22), dtype=np.float64)
-    for d_orig in range(22):
-        d_new = min(d_orig + 3, 21)
-        T_rec_shifted[:, :, d_new] += st_T_base[:, 70:84, d_orig]
-    T_shift[:, 70:84, :] = T_rec_shifted * TRUNC_MASK[70:84, :]
-    y_shift = T_shift.sum(axis=-1)
+    replays = []
+    for tag, retention, adv_seed in (
+        ("HolidayFreeze_AtEval", 0.15, 20261400),
+        ("HolidayFreeze_AtEval_r30", 0.30, 20261430),
+        ("HolidayFreeze_AtEval_r05", 0.05, 20261405),
+    ):
+        T_freeze = st_T_base.copy()
+        T_freeze[:, freeze_mask] = np.floor(retention * T_freeze[:, freeze_mask])
+        replays.append((tag, T_freeze.sum(axis=-1), T_freeze, adv_seed))
+
+    for tag, shift, adv_seed in (
+        ("AbruptDelayShift_3d", 3, 20261450),
+        ("AbruptDelayShift_2d", 2, 20261420),
+        ("AbruptDelayShift_5d", 5, 20261470),
+    ):
+        T_shift = st_T_base.copy()
+        T_rec_shifted = np.zeros((st_T_base.shape[0], 14, 22), dtype=np.float64)
+        for d_orig in range(22):
+            d_new = min(d_orig + shift, 21)
+            T_rec_shifted[:, :, d_new] += st_T_base[:, 70:84, d_orig]
+        T_shift[:, 70:84, :] = T_rec_shifted * TRUNC_MASK[70:84, :]
+        replays.append((tag, T_shift.sum(axis=-1), T_shift, adv_seed))
 
     adversarial_rki_replay: Dict[str, Any] = {}
-    for adv_name, y_adv, T_adv, adv_seed in [
-        ("HolidayFreeze_AtEval", y_freeze, T_freeze, 20261400),
-        ("AbruptDelayShift_3d", y_shift, T_shift, 20261450),
-    ]:
+    for adv_name, y_adv, T_adv, adv_seed in replays:
         adv_res: Dict[str, Any] = {}
         adv_pw: Dict[str, Dict[str, np.ndarray]] = {}
         rt_b1_a, yf_b1_a, _ = run_b1_chainladder(y_adv, T_adv, n_samples=S_SAMPLES, seed=adv_seed + 1)
@@ -828,7 +838,7 @@ def main() -> None:
         json.dump(out, f, indent=2)
 
     make_rki_figures(vintage, panels, nat_res, nat_raw, st_res, st_boot)
-    print("\nSaved results/step3_rki_results.json and fig_04 / fig_05 cleanly.")
+    print("\nSaved results/step3_rki_results.json and fig_05 / fig_06 cleanly.")
 
 
 if __name__ == "__main__":

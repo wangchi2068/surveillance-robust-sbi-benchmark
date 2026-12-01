@@ -1,0 +1,29 @@
+\begin{table}[!tbp]
+\centering
+\scriptsize
+\caption{Paired contrasts on both suites for each of the five training seeds, with the across-seed mean and standard deviation. Left arms are sweep checkpoints; right arms marked \emph{shipped} are the released checkpoints, and the remaining right arms are sweep checkpoints trained with the same seed. A contrast is sign-stable when all five seeds agree.}
+\label{tab:s23_seed_contrasts}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Suite & Contrast & s1 & s2 & s3 & s4 & s5 & mean (SD) \\
+\midrule
+v1 & $A_4$ (sweep) $-$ $B_2$ & +0.0040 & +0.0050 & +0.0057 & +0.0051 & +0.0044 & +0.0048 (0.0006) \\
+v1 & $A_{\mathrm{Simple}}$ (sweep) $-$ $B_2$ & +0.0049 & +0.0034 & +0.0042 & +0.0049 & +0.0042 & +0.0043 (0.0006) \\
+v1 & $B_5$ (sweep) $-$ $B_2$ & $-$0.0051 & $-$0.0054 & $-$0.0055 & $-$0.0058 & $-$0.0059 & $-$0.0056 (0.0003) \\
+v1 & $B_5$ no-CL (sweep) $-$ $B_2$ & $-$0.0057 & $-$0.0052 & $-$0.0044 & $-$0.0044 & $-$0.0056 & $-$0.0051 (0.0007) \\
+v1 & $B_{\mathrm{Shared}}$ (sweep) $-$ $B_2$ & $-$0.0048 & $-$0.0056 & $-$0.0053 & $-$0.0051 & $-$0.0041 & $-$0.0050 (0.0006) \\
+v1 & $A_{\mathrm{Simple}}$ (sweep) $-$ $A_4$ (sweep) & +0.0009 & $-$0.0016 & $-$0.0014 & $-$0.0003 & $-$0.0002 & $-$0.0005 (0.0010) \\
+v1 & $B_5$ (sweep) $-$ $B_5$ no-CL (sweep) & +0.0006 & $-$0.0003 & $-$0.0011 & $-$0.0014 & $-$0.0002 & $-$0.0005 (0.0008) \\
+v1 & $B_5$ (sweep) $-$ $B_{\mathrm{Shared}}$ (sweep) & $-$0.0004 & +0.0002 & $-$0.0002 & $-$0.0007 & $-$0.0018 & $-$0.0006 (0.0008) \\
+v2 & $A_4$ (sweep) $-$ $B_2$ & +0.0138 & +0.0143 & +0.0152 & +0.0164 & +0.0163 & +0.0152 (0.0012) \\
+v2 & $A_{\mathrm{Simple}}$ (sweep) $-$ $B_2$ & +0.0130 & +0.0158 & +0.0151 & +0.0156 & +0.0149 & +0.0149 (0.0011) \\
+v2 & $B_5$ (sweep) $-$ $B_2$ & $-$0.0028 & $-$0.0023 & $-$0.0026 & $-$0.0027 & $-$0.0035 & $-$0.0028 (0.0004) \\
+v2 & $B_5$ no-CL (sweep) $-$ $B_2$ & $-$0.0025 & $-$0.0026 & $-$0.0020 & $-$0.0024 & $-$0.0027 & $-$0.0024 (0.0003) \\
+v2 & $B_{\mathrm{Shared}}$ (sweep) $-$ $B_2$ & $-$0.0020 & $-$0.0015 & $-$0.0018 & $-$0.0012 & $-$0.0004 & $-$0.0014 (0.0006) \\
+v2 & $A_{\mathrm{Simple}}$ (sweep) $-$ $A_4$ (sweep) & $-$0.0007 & +0.0015 & $-$0.0001 & $-$0.0008 & $-$0.0013 & $-$0.0003 (0.0011) \\
+v2 & $B_5$ (sweep) $-$ $B_5$ no-CL (sweep) & $-$0.0003 & +0.0003 & $-$0.0006 & $-$0.0003 & $-$0.0008 & $-$0.0004 (0.0004) \\
+v2 & $B_5$ (sweep) $-$ $B_{\mathrm{Shared}}$ (sweep) & $-$0.0008 & $-$0.0008 & $-$0.0008 & $-$0.0015 & $-$0.0030 & $-$0.0014 (0.0010) \\
+\bottomrule
+\end{tabular}}
+\end{table}

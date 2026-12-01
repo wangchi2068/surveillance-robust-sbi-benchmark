@@ -1,0 +1,15 @@
+{
+  "arm": "A_Simple",
+  "seed": 1,
+  "seconds": 407.6862988000503,
+  "train_info": {
+    "epochs": 35,
+    "batch_size": 384,
+    "lr": 0.002,
+    "seed": 1,
+    "best_val_nll": 4.064424311319987,
+    "best_epoch": 23,
+    "train_time_sec": 406.11060609994456,
+    "calibrated": false
+  }
+}

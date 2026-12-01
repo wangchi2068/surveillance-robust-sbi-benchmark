@@ -1,0 +1,10 @@
+{
+  "arm": "B_Shared_eq",
+  "seed": 2,
+  "seconds": 546.095055899932,
+  "train_info": {
+    "best_val_nll": -36.82097750854492,
+    "best_epoch": 48,
+    "train_time_sec": 546.0280633000657
+  }
+}
