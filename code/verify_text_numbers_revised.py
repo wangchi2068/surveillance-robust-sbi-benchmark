@@ -103,7 +103,7 @@ def main() -> None:
     taud = mcmc["uncontended_timing_audit"]
 
     # 1. Abstract checks
-    check_regex(abs_txt, rf"\b{manifest['n_total']} simulated outbreaks\b", "Abstract 700 simulated outbreaks", checks)
+    check_regex(abs_txt, r"1\{,\}600", "Abstract 1,600 outbreaks", checks)
     hf_b5 = adv["HolidayFreeze_AtEval"]["by_model"]["B5_Structured_Surveillance_NPE_Tri"]["nowcast_21d_log_wis"]
     hf_b1 = adv["HolidayFreeze_AtEval"]["by_model"]["B1_ChainLadder_Baseline"]["nowcast_21d_log_wis"]
     ds_b5 = adv["AbruptDelayShift_3d"]["by_model"]["B5_Structured_Surveillance_NPE_Tri"]["nowcast_21d_log_wis"]
@@ -241,8 +241,9 @@ def main() -> None:
         "table_s23_seed_contrasts",
         "table_s24_multiplicity",
         "table_s25_replay_severity",
+        "table_s26_epinowcast",
     ]
-    checks.append(("Supplementary sequential table order S1..S25", supp_inputs == expected_supp_order, f"found={supp_inputs}"))
+    checks.append(("Supplementary sequential table order S1..S26", supp_inputs == expected_supp_order, f"found={supp_inputs}"))
 
     # 6. Exact single-line checks across ALL 18 tables
     mc_syn = mcmc["synthetic_70_subset"]

@@ -60,6 +60,21 @@ if key in ct:
 n_v2_rows = s23.count("&")
 chk("S23 has one row per seed", n_v2_rows >= 5 * 4, str(n_v2_rows))
 
+# Seed-SD ratios quoted in the abstract and conclusions.
+abs_tex = open(os.path.join(PAPER, "sections", "abstract.tex"), encoding="utf-8").read()
+con_tex = open(os.path.join(PAPER, "sections", "conclusions.tex"), encoding="utf-8").read()
+if "v2:B5_minus_B2" in ct:
+    ratio = abs(ct["v2:B5_minus_B2"]["mean"]) / ct["v2:B5_minus_B2"]["seed_sd"]
+    chk("B5-B2 v2 contrast is 6.6 seed SDs", 6.45 <= ratio <= 6.65, f"{ratio:.2f}")
+    chk("6.6 in abstract", "$6.6$" in abs_tex)
+    chk("6.6 in conclusions", "$6.6$" in con_tex)
+pair_keys = [k for k in ct if k.endswith(("pair_B5_minus_B_Shared_eq", "pair_B5_minus_B5_noCL",
+                                          "pair_A_Simple_minus_A4"))]
+ratios = [abs(ct[k]["mean"]) / ct[k]["seed_sd"] for k in pair_keys]
+chk("architecture contrasts span 0.3-1.4 seed SDs",
+    bool(ratios) and min(ratios) >= 0.25 and max(ratios) <= 1.45,
+    f"{min(ratios):.2f}-{max(ratios):.2f}")
+
 failed = [c for c in checks if not c[1]]
 for n, ok, det in checks:
     print(f"[{'OK' if ok else 'FAIL'}] {n} :: {det}")

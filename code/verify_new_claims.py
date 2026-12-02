@@ -66,21 +66,39 @@ a4 = sb["A4_Structured_Surveillance_NPE"]
 b2 = sb["B2_Triangle_Likelihood"]
 b5 = sb["B5_Structured_Surveillance_NPE_Tri"]
 simple = ab["A_SimpleEnc_GenNuis"]["OVERALL"]["rt_recent14_wis"]
-need("abstract", "recent-14-day $R_t$ WIS is $0.0884$ versus $0.0891$ for uncalibrated $A_4$", "abstract A-Simple vs A4 WIS")
-e, lo, hi = ci(C["A4u-ASimple"], "Overall")
-need("abstract", "paired difference $+0.0006$, 95\\% interval $[-0.0013, +0.0025]$", "abstract paired A4u-ASimple")
-need("abstract", f"(${b5['OVERALL']['rt_recent14_wis']:.4f}$)", "abstract B5 WIS14")
-e, lo, hi = ci(C["B5-B2"], "Overall")
-need("abstract", "paired advantage over triangle likelihood $B_2$ of $0.0053$ (95\% interval $[0.0026, 0.0079]$)", "abstract B5-B2")
-e, lo, hi = ci(C["B5-B2-nc"], "Overall")
-need("abstract", "overall paired difference is not distinguishable from zero ($+0.0025$, 95\% interval $[-0.0002, +0.0051]$); $B_5$ has higher nominal-90\% coverage ($91.0\%$ versus $81.7\%$).", "abstract B2/B5 nowcast CI and coverage")
-need("abstract", "Its coverage on the held-out regimes is $83.2\%$", "abstract Layer B coverage")
-nat = rki["national_DE"]
-need("abstract", f"(log-WIS ${nat['B5_Structured_Surveillance_NPE_Tri']['nowcast_21d_log_wis']:.4f}$ versus ${nat['B1_ChainLadder_Baseline']['nowcast_21d_log_wis']:.4f}$ nationally)", "abstract RKI national B5 vs B1")
-adv = rki["adversarial_rki_replay"]
-hf = adv["HolidayFreeze_AtEval"]["by_model"]["B5_Structured_Surveillance_NPE_Tri"]["nowcast_21d_cov90"]
-ds = adv["AbruptDelayShift_3d"]["by_model"]["B5_Structured_Surveillance_NPE_Tri"]["nowcast_21d_cov90"]
-need("abstract", f"only ${100*hf:.1f}\\%$ and ${100*ds:.1f}\\%$", "abstract replay coverage")
+V2A = J("results/review_round3/v2_analysis.json")
+V2S = J("results/review_round3/v2_scoreboard.json")
+REG16 = list(V2S["B5_Structured_Surveillance_NPE_Tri"].keys())
+REG16 = [r for r in REG16 if not r.startswith("grp_")]
+CB = V2A["contrasts_by_group"]["B5_Structured_Surveillance_NPE_Tri_minus_B2_Triangle_Likelihood"]
+CP = V2A["contrasts"]["B5_Structured_Surveillance_NPE_Tri_minus_B2_Triangle_Likelihood"]
+
+
+def cov_pooled(key):
+    return sum(V2S[key][r]["cov90_14"] for r in REG16) / len(REG16)
+
+
+def ci_pair(e):
+    lo, hi = e["ci"]
+    return f"[{lo:.4f}, {hi:.4f}]"
+
+
+need("abstract", "$1{,}600$ outbreaks", "abstract v2 suite size")
+w = CP["wis14"]
+need("abstract", f"${w['mean']:.4f}$, 95\\% interval ${ci_pair(w)}$", "abstract v2 pooled R_t WIS")
+c5, c2 = cov_pooled("B5_Structured_Surveillance_NPE_Tri"), cov_pooled("B2_Triangle_Likelihood")
+need("abstract", f"${100*c5:.1f}\\%$ coverage against ${100*c2:.1f}\\%$", "abstract v2 coverage")
+fz = CB["Freeze"]["wis14"]
+need("abstract", f"${fz['mean']:.4f}$, ${ci_pair(fz)}$", "abstract freeze block")
+gi = CB["TransmissionMisspec"]["wis14"]
+need("abstract", f"${gi['mean']:.4f}$, ${ci_pair(gi)}$", "abstract GI block")
+oof = CB["OutOfFamilyTruth"]["wis14"]
+need("abstract", f"$+{oof['mean']:.4f}$, ${ci_pair(oof)}$", "abstract out-of-family block")
+ncm = CP["nc_logwis"]
+need("abstract", f"$0.0044$ (${ci_pair(ncm)}$)", "abstract v2 pooled nowcast")
+need("abstract", "all eleven mechanism blocks", "abstract coverage-all-blocks")
+need("abstract", "within $0.0014$", "abstract equal-budget gap")
+need("abstract", "at most $0.0005$", "abstract chain-ladder ablation")
 
 # ------------------------------------------------------------------ methods
 pf = A("prior_filter.json")

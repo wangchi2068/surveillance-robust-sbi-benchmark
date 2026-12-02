@@ -36,7 +36,11 @@ sys.path.insert(0, os.path.join(STUDY_DIR, "sbi"))
 from metrics import compute_wis_11, empirical_coverage  # noqa: E402
 
 OUT_DIR = os.path.join(STUDY_DIR, "results", "review_round3")
-R_SCRIPT = os.path.join(STUDY_DIR, "real_data", "run_baselinenowcast.R")
+ENGINES = {
+    "baselinenowcast": os.path.join(STUDY_DIR, "real_data", "run_baselinenowcast.R"),
+    "epinowcast": os.path.join(STUDY_DIR, "real_data", "run_epinowcast.R"),
+}
+R_SCRIPT = ENGINES["baselinenowcast"]
 RSCRIPT = os.environ.get("RSCRIPT", "Rscript")
 
 
@@ -44,8 +48,8 @@ def export_triangle(tri: np.ndarray, path: str) -> None:
     np.savetxt(path, np.asarray(tri, dtype=np.float64), delimiter=",", fmt="%.6f")
 
 
-def run_one(tri: np.ndarray, work: str, tag: str, draws: int, script: str = R_SCRIPT,
-            timeout: int = 600) -> np.ndarray:
+def run_one(tri: np.ndarray, work: str, tag: str, rargs: list[str], script: str = R_SCRIPT,
+            timeout: int = 5400) -> np.ndarray:
     """Return (draws, n_ref) samples for the nowcast reference dates.
 
     R connections mangle non-ASCII paths on this platform, so the exchange
@@ -56,12 +60,12 @@ def run_one(tri: np.ndarray, work: str, tag: str, draws: int, script: str = R_SC
     csv_out = f"out_{tag}.csv"
     export_triangle(tri, os.path.join(work, csv_in))
     proc = subprocess.run(
-        [RSCRIPT, script, csv_in, csv_out, str(draws)],
+        [RSCRIPT, script, csv_in, csv_out, *rargs],
         capture_output=True, text=True, timeout=timeout, cwd=work,
     )
     out_path = os.path.join(work, csv_out)
     if proc.returncode != 0 or not os.path.exists(out_path):
-        raise RuntimeError(f"baselinenowcast failed on {tag}: {proc.stderr[-800:]}")
+        raise RuntimeError(f"{os.path.basename(script)} failed on {tag}: {proc.stderr[-800:]}")
     rows = list(csv.DictReader(open(out_path)))
     refs = sorted({int(r["ref_index"]) for r in rows})
     n_draw = max(int(r["draw"]) for r in rows)
@@ -93,6 +97,12 @@ def main() -> None:
     ap.add_argument("--regimes", default="P0_Base,P5_Freeze5,P7_Step6Freeze5")
     ap.add_argument("--n", type=int, default=100, help="outbreaks per regime (suite only)")
     ap.add_argument("--draws", type=int, default=1000)
+    ap.add_argument("--engine", choices=list(ENGINES), default="baselinenowcast")
+    ap.add_argument("--chains", type=int, default=2)
+    ap.add_argument("--warmup", type=int, default=500)
+    ap.add_argument("--sampling", type=int, default=500)
+    ap.add_argument("--panels", default="national,states",
+                    help="RKI panels to run (comma list)")
     ap.add_argument("--keep", action="store_true", help="keep intermediate CSVs")
     ap.add_argument("--rescore", action="store_true",
                     help="re-score saved samples without re-running R")
@@ -100,10 +110,14 @@ def main() -> None:
 
     # R file connections mangle non-ASCII paths here, so all exchange files
     # live in an ASCII scratch directory.
-    work = tempfile.mkdtemp(prefix=f"bnc_{args.source}_")
-    script = os.path.join(work, "run_baselinenowcast.R")
-    shutil.copy(R_SCRIPT, script)
-    keep_dir = os.path.join(OUT_DIR, "official", args.source)
+    work = tempfile.mkdtemp(prefix=f"official_{args.source}_")
+    script = os.path.join(work, "engine.R")
+    shutil.copy(ENGINES[args.engine], script)
+    if args.engine == "baselinenowcast":
+        rargs = [str(args.draws)]
+    else:
+        rargs = [str(args.chains), str(args.warmup), str(args.sampling)]
+    keep_dir = os.path.join(OUT_DIR, "official", args.source, args.engine)
     os.makedirs(keep_dir, exist_ok=True)
     t_start = time.perf_counter()
 
@@ -128,31 +142,41 @@ def main() -> None:
 
     if args.source == "rki":
         d = np.load(os.path.join(STUDY_DIR, "real_data", "rki_panels.npz"), allow_pickle=True)
-        panels = {
+        all_panels = {
             "national": (d["nat_T_obs"], d["nat_y_fin_21d"], d["nat_y_fin_all"]),
             "states": (d["st_T_obs"], d["st_y_fin_21d"], d["st_y_fin_all"]),
         }
+        panels = {k: all_panels[k] for k in args.panels.split(",") if k in all_panels}
         result = {}
         for panel, (T_obs, y21, yall) in panels.items():
             n = T_obs.shape[0]
-            series = []
+            series, ok_idx, failed = [], [], []
             for i in range(n):
-                samples, refs = run_one(T_obs[i], work, f"{panel}_{i}", args.draws, script)
+                try:
+                    samples, refs = run_one(T_obs[i], work, f"{panel}_{i}", rargs, script)
+                except RuntimeError:
+                    failed.append(i)
+                    continue
                 take = [j for j, r in enumerate(refs) if r >= 71]  # 1-based rows 71..84
                 series.append(samples[:, take])
+                ok_idx.append(i)
                 if (i + 1) % 20 == 0:
                     print(f"  {panel} {i+1}/{n} ({time.perf_counter()-t_start:.0f}s)", flush=True)
             samples = np.stack(series, axis=0)
-            y_true21 = np.asarray(y21)[:, -14:]
-            y_true_all = np.asarray(yall)[:, -14:]
+            ok_idx = np.asarray(ok_idx, dtype=np.int64)
+            y_true21 = np.asarray(y21)[ok_idx][:, -14:]
+            y_true_all = np.asarray(yall)[ok_idx][:, -14:]
             key = "national" if panel == "national" else "states"
             result[key] = {
-                "n_triangles": int(n),
+                "n_triangles": int(len(ok_idx)),
+                "n_failed": int(len(failed)),
+                "ok_index": [int(x) for x in ok_idx],
                 "draws": args.draws,
                 "vs_final_21d": {k: v for k, v in score_nowcast(samples, y_true21).items()},
                 "vs_final_all": {k: v for k, v in score_nowcast(samples, y_true_all).items()},
             }
-            np.savez_compressed(os.path.join(keep_dir, f"{panel}_samples.npz"), samples=samples)
+            np.savez_compressed(os.path.join(keep_dir, f"{panel}_samples.npz"), samples=samples,
+                                idx=ok_idx, failed=np.asarray(failed))
     else:
         d = np.load(os.path.join(STUDY_DIR, "benchmark", "frozen_suite_v2.npz"), allow_pickle=True)
         T_obs = d["T_obs"].astype(np.float64)
@@ -164,7 +188,7 @@ def main() -> None:
             series, ok_idx, failed = [], [], []
             for k, i in enumerate(idx):
                 try:
-                    samples, refs = run_one(T_obs[i], work, f"{reg}_{i}", args.draws, script)
+                    samples, refs = run_one(T_obs[i], work, f"{reg}_{i}", rargs, script)
                 except RuntimeError:
                     failed.append(int(i))
                     continue
@@ -189,11 +213,19 @@ def main() -> None:
                                 samples=samples, idx=ok_idx, failed=np.asarray(failed))
 
     result["seconds"] = time.perf_counter() - t_start
+    result["config"] = {
+        "engine": args.engine,
+        "chains": args.chains if args.engine == "epinowcast" else None,
+        "warmup": args.warmup if args.engine == "epinowcast" else None,
+        "sampling": args.sampling if args.engine == "epinowcast" else None,
+        "draws": args.draws,
+    }
     result["r_package"] = subprocess.run(
-        [RSCRIPT, "-e", 'cat(as.character(packageVersion("baselinenowcast")))'],
+        [RSCRIPT, "-e", f'cat(as.character(packageVersion("{args.engine}")))'],
         capture_output=True, text=True,
     ).stdout.strip()
-    out_json = os.path.join(OUT_DIR, f"official_baseline_{args.source}.json")
+    suffix = "" if args.engine == "baselinenowcast" else f"_{args.engine}"
+    out_json = os.path.join(OUT_DIR, f"official_baseline_{args.source}{suffix}.json")
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
     print(json.dumps({k: v for k, v in result.items() if k != "seconds"}, indent=2)[:2000])

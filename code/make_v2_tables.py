@@ -121,7 +121,7 @@ def main() -> None:
     official_suite = json.load(open(os.path.join(RES_DIR, "official_baseline_suite.json")))
     sb = ana["scoreboard"]
 
-    # ---------------- Table 8: design ----------------
+    # ---------------- table_8_v2_design: design ----------------
     lines = ["\\begin{table}[!tbp]", "\\centering", "\\footnotesize",
              "\\setlength{\\tabcolsep}{4pt}",
              "\\caption{Version-2 suite design. One batch of "
@@ -131,7 +131,7 @@ def main() -> None:
              "Reporting regimes share the weekday phase and the freeze positions. The negative-binomial "
              "count noise is drawn independently per regime, because rejection sampling cannot be "
              "coupled exactly. Seed "
-             f"{manifest['seed']}; SHA-256 \\nolinkurl{{{manifest['sha256'][:16]}}}$\\ldots$.}}",
+             f"{manifest['seed']}; content SHA-256 \\nolinkurl{{{manifest['sha256_content'][:16]}}}$\\ldots$.}}",
              "\\label{tab:v2_design}", "\\begin{tabular}{llp{6.4cm}}", "\\toprule",
              "Regime & Factor & Level \\\\", "\\midrule"]
     for reg in manifest["regimes"]:
@@ -140,7 +140,7 @@ def main() -> None:
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     write("table_8_v2_design.tex", lines)
 
-    # ---------------- Table 9: group contrasts ----------------
+    # ---------------- table_9_v2_contrasts: group contrasts ----------------
     pairs = [("B5_Structured_Surveillance_NPE_Tri", "B2_Triangle_Likelihood", "$B_5-B_2$"),
              ("B5_Structured_Surveillance_NPE_Tri", "B1_ChainLadder_Baseline", "$B_5-B_1$")]
     lines = ["\\begin{table}[!tbp]", "\\centering", "\\footnotesize",
@@ -162,7 +162,7 @@ def main() -> None:
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     write("table_9_v2_contrasts.tex", lines)
 
-    # ---------------- Table 10: severity ----------------
+    # ---------------- table_10_v2_severity: severity ----------------
     b5 = ana["models"]["B5_Structured_Surveillance_NPE_Tri"]
     b2 = ana["models"]["B2_Triangle_Likelihood"]
     pb5 = load_per("B5_Structured_Surveillance_NPE_Tri")
@@ -200,7 +200,7 @@ def main() -> None:
     lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
     write("table_10_v2_severity.tex", lines)
 
-    # ---------------- Table 11: out-of-family ----------------
+    # ---------------- table_11_v2_outfamily: out-of-family ----------------
     lines = ["\\begin{table}[!tbp]", "\\centering", "\\footnotesize",
              "\\setlength{\\tabcolsep}{3.5pt}",
              "\\caption{Truth families outside the six-function cubic B-spline basis that every "
@@ -217,7 +217,7 @@ def main() -> None:
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     write("table_11_v2_outfamily.tex", lines)
 
-    # ---------------- Table 12: official baseline ----------------
+    # ---------------- table_12_official: official baseline ----------------
     lines = ["\\begin{table}[!tbp]", "\\centering", "\\footnotesize",
              "\\setlength{\\tabcolsep}{4pt}",
              "\\caption{Official \\texttt{baselinenowcast} implementation (R package 0.2.2, "

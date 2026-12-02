@@ -7,9 +7,14 @@ Runs:
   2. Core unit tests (`tests/test_core.py`)
   3. Empirical RKI vintage audit check (`real_data/audit_rki_vintages.py`)
   4. Auxiliary experiment JSON integrity check (`ablation_2x2`, `rnpe_sweep`, `mcmc_gold`)
-  4b. Deterministic regeneration of the version-2 suite (`benchmark/freeze_benchmark_v2.py`)
+  4b. Verification of the version-2 suite against the committed file by content digest
+      (`benchmark/freeze_benchmark_v2.py --compare`; nothing is written)
   4c. Benjamini-Hochberg family over the pairwise contrasts (`code/analysis_multiplicity.py`)
+  4c2. Benjamini-Hochberg family over the six severity interactions
+       (`code/analysis_severity_multiplicity.py`)
   4d. Replay severity table (`code/make_replay_table.py`)
+  4d2. Block R_t MAE table (`code/make_rt_mae_table.py`)
+  4e. Epinowcast table (`code/make_epinowcast_table.py`), when the suite JSON exists
   5. Deterministic regeneration of the base LaTeX tables (`paper/make_paper_tables.py`)
   5b. Regeneration of Table 6 and S13-S18 from the per-outbreak scores, compared with the
       shipped tables (`code/analysis_uncertainty.py`)
@@ -162,9 +167,15 @@ def main() -> None:
     run_step([py, "-B", "tests/test_core.py"], "2. Core Unit Tests")
     run_step([py, "-B", "real_data/audit_rki_vintages.py"], "3. Empirical RKI Vintage Audit")
     check_auxiliary_jsons()
-    run_step([py, "-B", "benchmark/freeze_benchmark_v2.py"], "4b. Version-2 Suite Regeneration")
+    run_step([py, "-B", "benchmark/freeze_benchmark_v2.py",
+              "--compare", "benchmark/frozen_suite_v2.npz"],
+             "4b. Version-2 Suite Verification (content digest)")
     run_step([py, "-B", "code/analysis_multiplicity.py"], "4c. Multiplicity (BH) Analysis")
+    run_step([py, "-B", "code/analysis_severity_multiplicity.py"], "4c2. Severity-Family BH")
     run_step([py, "-B", "code/make_replay_table.py"], "4d. Replay Severity Table")
+    run_step([py, "-B", "code/make_rt_mae_table.py"], "4d2. R_t MAE Table")
+    if os.path.exists(os.path.join(ROOT, "results", "review_round3", "official_baseline_suite_epinowcast.json")):
+        run_step([py, "-B", "code/make_epinowcast_table.py"], "4e. Epinowcast Table")
     run_step([py, "-B", "paper/make_paper_tables.py"], "5. Regenerate Base LaTeX Tables (1-6, S1-S12)")
     check_added_tables()
     run_step([py, "-B", "code/make_v2_tables.py"], "5c. Version-2 Tables")

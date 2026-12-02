@@ -1,0 +1,162 @@
+{
+  "metric": "recent-14-day R_t mean absolute error (field rt_err14, in R_t units)",
+  "suite": "version-2, 1600 outbreaks",
+  "n_outbreaks": 1600,
+  "models": {
+    "first": "B5_Structured_Surveillance_NPE_Tri",
+    "second": "B2_Triangle_Likelihood"
+  },
+  "difference": "first minus second; lower is better for the first model",
+  "bootstrap": {
+    "design": "stratified paired bootstrap over outbreaks (resample outbreaks with replacement within each block, same resampled outbreaks for both models)",
+    "resamples": 5000,
+    "seed": 20260901,
+    "interval": "percentile [2.5%, 97.5%]"
+  },
+  "blocks": [
+    {
+      "block": "WellSpecified",
+      "n": 100,
+      "b5_mae": 0.098039,
+      "b2_mae": 0.098745,
+      "diff_b5_minus_b2": -0.000706,
+      "diff_ci95": [
+        -0.009856,
+        0.00801
+      ],
+      "coverage_diff_pp_b5_minus_b2": 15.214286
+    },
+    {
+      "block": "DelayStep",
+      "n": 300,
+      "b5_mae": 0.11477,
+      "b2_mae": 0.108572,
+      "diff_b5_minus_b2": 0.006198,
+      "diff_ci95": [
+        -0.001122,
+        0.013586
+      ],
+      "coverage_diff_pp_b5_minus_b2": 17.738095
+    },
+    {
+      "block": "Freeze",
+      "n": 300,
+      "b5_mae": 0.119638,
+      "b2_mae": 0.124793,
+      "diff_b5_minus_b2": -0.005155,
+      "diff_ci95": [
+        -0.011161,
+        0.000995
+      ],
+      "coverage_diff_pp_b5_minus_b2": 21.166667
+    },
+    {
+      "block": "CombinedShock",
+      "n": 100,
+      "b5_mae": 0.117596,
+      "b2_mae": 0.118209,
+      "diff_b5_minus_b2": -0.000613,
+      "diff_ci95": [
+        -0.015501,
+        0.013766
+      ],
+      "coverage_diff_pp_b5_minus_b2": 25.5
+    },
+    {
+      "block": "Drift",
+      "n": 100,
+      "b5_mae": 0.115319,
+      "b2_mae": 0.113532,
+      "diff_b5_minus_b2": 0.001787,
+      "diff_ci95": [
+        -0.009974,
+        0.012774
+      ],
+      "coverage_diff_pp_b5_minus_b2": 24.928571
+    },
+    {
+      "block": "Ascertainment",
+      "n": 100,
+      "b5_mae": 0.11643,
+      "b2_mae": 0.112017,
+      "diff_b5_minus_b2": 0.004414,
+      "diff_ci95": [
+        -0.005663,
+        0.01448
+      ],
+      "coverage_diff_pp_b5_minus_b2": 21.785714
+    },
+    {
+      "block": "Weekday",
+      "n": 100,
+      "b5_mae": 0.104359,
+      "b2_mae": 0.100584,
+      "diff_b5_minus_b2": 0.003775,
+      "diff_ci95": [
+        -0.005727,
+        0.013018
+      ],
+      "coverage_diff_pp_b5_minus_b2": 20.0
+    },
+    {
+      "block": "Overdispersion",
+      "n": 100,
+      "b5_mae": 0.107554,
+      "b2_mae": 0.105422,
+      "diff_b5_minus_b2": 0.002132,
+      "diff_ci95": [
+        -0.006524,
+        0.010771
+      ],
+      "coverage_diff_pp_b5_minus_b2": 16.785714
+    },
+    {
+      "block": "CombinedRoutine",
+      "n": 100,
+      "b5_mae": 0.135531,
+      "b2_mae": 0.128509,
+      "diff_b5_minus_b2": 0.007022,
+      "diff_ci95": [
+        -0.004044,
+        0.017651
+      ],
+      "coverage_diff_pp_b5_minus_b2": 18.642857
+    },
+    {
+      "block": "OutOfFamilyTruth",
+      "n": 200,
+      "b5_mae": 0.072874,
+      "b2_mae": 0.062604,
+      "diff_b5_minus_b2": 0.01027,
+      "diff_ci95": [
+        0.005181,
+        0.015357
+      ],
+      "coverage_diff_pp_b5_minus_b2": 7.321429
+    },
+    {
+      "block": "TransmissionMisspec",
+      "n": 100,
+      "b5_mae": 0.122757,
+      "b2_mae": 0.138369,
+      "diff_b5_minus_b2": -0.015612,
+      "diff_ci95": [
+        -0.025274,
+        -0.006314
+      ],
+      "coverage_diff_pp_b5_minus_b2": 25.071429
+    }
+  ],
+  "pooled": {
+    "block": "Pooled_all_1600_outbreaks",
+    "n": 1600,
+    "b5_mae": 0.11041,
+    "b2_mae": 0.108793,
+    "diff_b5_minus_b2": 0.001617,
+    "diff_ci95": [
+      -0.001045,
+      0.004277
+    ],
+    "coverage_diff_pp_b5_minus_b2": 18.705357
+  }
+}

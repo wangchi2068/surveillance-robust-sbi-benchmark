@@ -163,7 +163,8 @@ def main() -> None:
     for a, b in (("B5_Structured_Surveillance_NPE_Tri", "B2_Triangle_Likelihood"),
                  ("B5_Structured_Surveillance_NPE_Tri", "B1_ChainLadder_Baseline"),
                  ("B5_Structured_Surveillance_NPE_Tri", "B3_Naive_NPE_Tri"),
-                 ("A4_Structured_Surveillance_NPE", "A2_Naive_NPE")):
+                 ("A4_Structured_Surveillance_NPE", "A2_Naive_NPE"),
+                 ("B5_Structured_Surveillance_NPE_Tri", "B4_Generic_Robust_NPE_Tri")):
         if a not in M or b not in M:
             continue
         res["contrasts"][f"{a}_minus_{b}"] = {

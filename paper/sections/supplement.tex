@@ -41,7 +41,7 @@ Table~\ref{tab:s8_encoder_nuisance} presents the 2$\times$2 ablation crossing en
 \input{tables/table_s9_rnpe_sweep}
 
 \FloatBarrier
-\section{RKI Precision, Cluster Sensitivity, Adversarial Replay, and HMC Regimes}\label{sec:s5}
+\section{RKI Precision, Cluster Sensitivity, Replay, and HMC Regimes}\label{sec:s5}
 
 Table~\ref{tab:s10_rki_sensitivity} supplies $B=2{,}000$ window-level bootstrap $95\%$ CIs for National DE ($N=14$) alongside cluster-robust 16-state sensitivity excluding windows below nominal $I_0 \ge 15$ support by day-0 count ($N=104$) and 7-day initial mean ($N=110$). Table~\ref{tab:s11_adversarial_ood} reports controlled zero-shot adversarial perturbation replay on the 128 real RKI triangles alongside continuous Mahalanobis OOD Spearman correlations against realized error across both synthetic and RKI evaluations. Finally, Table~\ref{tab:s12_mcmc_regimes} gives the full seven-regime breakdown of our custom 104-D joint HMC comparator, which is not a reference posterior, versus matched $B_5$ on the stratified 70-outbreak subset; paired differences with intervals are in Table~\ref{tab:s18_hmc_paired}.
 
@@ -91,3 +91,10 @@ Table~\ref{tab:s23_seed_contrasts} gives the headline contrasts on both suites f
 Table~\ref{tab:s25_replay_severity} repeats the two author-designed reporting-shock replays at three intensities each. The reference intensities are the ones quoted in the main text; the additional levels show how the nowcast degrades as the shock deepens.
 
 \input{tables/table_s25_replay_severity}
+
+\FloatBarrier
+\section{Epinowcast Comparison}\label{sec:s11}
+
+Table~\ref{tab:s26_epinowcast} reports the \texttt{epinowcast} model on the national RKI windows and on ten outbreaks from each of the four synthetic regimes, with the in-house comparators scored on the same windows and on the same converged synthetic outbreaks.
+
+\input{tables/table_s26_epinowcast}

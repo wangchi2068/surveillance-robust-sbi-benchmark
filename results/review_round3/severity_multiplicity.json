@@ -1,0 +1,43 @@
+{
+  "family": "six severity interactions (three delay-step, three freeze levels)",
+  "n_boot": 5000,
+  "seed": 77,
+  "rows": [
+    {
+      "regime": "P1_Step3",
+      "interaction": -0.0011432998996199453,
+      "p": 0.6584,
+      "q": 0.7432
+    },
+    {
+      "regime": "P2_Step6",
+      "interaction": -0.00094205123345319,
+      "p": 0.7432,
+      "q": 0.7432
+    },
+    {
+      "regime": "P3_Step9",
+      "interaction": 0.00732349321677498,
+      "p": 0.0356,
+      "q": 0.1068
+    },
+    {
+      "regime": "P4_Freeze3",
+      "interaction": 0.002354987915266732,
+      "p": 0.3112,
+      "q": 0.6224
+    },
+    {
+      "regime": "P5_Freeze5",
+      "interaction": -0.0021184030911189106,
+      "p": 0.5248,
+      "q": 0.7432
+    },
+    {
+      "regime": "P6_Freeze7",
+      "interaction": -0.02103040943598159,
+      "p": 0.0,
+      "q": 0.0
+    }
+  ]
+}

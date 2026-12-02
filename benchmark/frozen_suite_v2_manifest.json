@@ -25,6 +25,7 @@
   "T_horizon": 84,
   "delay_max": 21,
   "sha256": "5fee5dab66040bbe887f78e5ba72a255194c9d2c23ccb3b28c230ece94f942fd",
+  "sha256_content": "e7eb88102cc4889054bd5ba203114d0654719dcf37868199a6d5e7ec0d1c2ba5",
   "acceptance_rates": {
     "base": 0.896,
     "piecewise": 0.88,

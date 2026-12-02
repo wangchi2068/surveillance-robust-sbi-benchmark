@@ -65,7 +65,7 @@ def per(name):
 
 
 # 1. Design facts.
-chk("v2 suite hash in methods", man["sha256"] in all_tex, man["sha256"][:12])
+chk("v2 suite content digest in methods", man["sha256_content"] in all_tex, man["sha256_content"][:12])
 chk("v2 seed in methods", "20270101" in prose)
 chk("v2 n_outbreaks", "1,600" in prose, str(man["n_total"]))
 chk("out-of-family residuals quoted", "0.62" in prose and "0.30" in prose,
@@ -146,6 +146,21 @@ for grp, label in (("Freeze", "freeze"), ("OutOfFamilyTruth", "out-of-family")):
         seq(abstract, [f"{e['mean']:+.4f}", f"{e['ci'][0]:.4f}", f"{e['ci'][1]:.4f}"], window=200),
         f"{e['mean']:+.4f}")
 
+# 5b. R_t MAE table and its prose summary.
+mae = json.load(open(os.path.join(RES, "rt_mae_summary.json"), encoding="utf-8"))
+pool = mae["pooled"]
+tab11 = norm(open(os.path.join(PAPER, "tables", "table_10_rt_mae.tex"), encoding="utf-8").read())
+chk("R_t MAE table present", len(tab11) > 400)
+d_pool, lo_pool, hi_pool = pool["diff_b5_minus_b2"], pool["diff_ci95"][0], pool["diff_ci95"][1]
+chk("R_t MAE pooled difference in prose",
+    f"{d_pool:+.4f}" in prose and f"{lo_pool:+.4f}" in prose and f"{hi_pool:+.4f}" in prose,
+    f"{d_pool:+.4f} [{lo_pool:+.4f}, {hi_pool:+.4f}]")
+blocks = {b["block"]: b for b in mae["blocks"]}
+chk("R_t MAE out-of-family block in prose", f"{blocks['OutOfFamilyTruth']['diff_b5_minus_b2']:+.4f}" in prose,
+    f"{blocks['OutOfFamilyTruth']['diff_b5_minus_b2']:+.4f}")
+chk("R_t MAE GI block in prose", f"{blocks['TransmissionMisspec']['diff_b5_minus_b2']:+.4f}" in prose,
+    f"{blocks['TransmissionMisspec']['diff_b5_minus_b2']:+.4f}")
+
 # 6b. RKI replay severity sweep.
 replay = json.load(open(os.path.join(ROOT, "results", "step3_rki_results.json"), encoding="utf-8"))["adversarial_rki_replay"]
 for key, b5v, b1v in (("HolidayFreeze_AtEval_r30", None, None), ("HolidayFreeze_AtEval_r05", None, None),
@@ -156,6 +171,62 @@ for key, b5v, b1v in (("HolidayFreeze_AtEval_r30", None, None), ("HolidayFreeze_
 for key in ("HolidayFreeze_AtEval_r30", "HolidayFreeze_AtEval", "HolidayFreeze_AtEval_r05"):
     cov = replay[key]["by_model"]["B5_Structured_Surveillance_NPE_Tri"]["nowcast_21d_cov90"]
     chk(f"replay coverage {key}", f"{100*cov:.1f}" in all_tex, f"{100*cov:.1f}")
+
+# 6b1. Absolute pooled scores quoted in the conclusions.
+REG16 = [r for r in sb["B5_Structured_Surveillance_NPE_Tri"] if not r.startswith("grp_")]
+c5 = sum(sb["B5_Structured_Surveillance_NPE_Tri"][r]["cov90_14"] for r in REG16) / len(REG16)
+c2 = sum(sb["B2_Triangle_Likelihood"][r]["cov90_14"] for r in REG16) / len(REG16)
+w5 = sum(sb["B5_Structured_Surveillance_NPE_Tri"][r]["wis14"] for r in REG16) / len(REG16)
+w2 = sum(sb["B2_Triangle_Likelihood"][r]["wis14"] for r in REG16) / len(REG16)
+chk("conclusions absolute WIS", f"{w5:.4f}" in prose and f"{w2:.4f}" in prose, f"{w5:.4f}/{w2:.4f}")
+chk("conclusions absolute coverage", f"{100*c5:.1f}" in prose and f"{100*c2:.1f}" in prose,
+    f"{100*c5:.1f}/{100*c2:.1f}")
+
+# 6b2. Severity-family multiplicity.
+sev_path = os.path.join(RES, "severity_multiplicity.json")
+if os.path.exists(sev_path):
+    sev = {r["regime"]: r for r in json.load(open(sev_path, encoding="utf-8"))["rows"]}
+    chk("severity +9d q in prose", f"{sev['P3_Step9']['q']:.3f}" in prose, f"{sev['P3_Step9']['q']:.3f}")
+    chk("severity freeze7 q survives", sev["P6_Freeze7"]["q"] < 0.05, f"{sev['P6_Freeze7']['q']:.4f}")
+
+# 6c. Epinowcast national comparison.
+epi_path = os.path.join(RES, "official_baseline_rki_epinowcast.json")
+if os.path.exists(epi_path):
+    epi = json.load(open(epi_path, encoding="utf-8"))["national"]["vs_final_21d"]
+    chk("epinowcast national log-WIS in prose", f"{epi['nc_logwis']:.4f}" in prose, f"{epi['nc_logwis']:.4f}")
+    chk("epinowcast national coverage in prose", f"{100*epi['nc_cov90']:.1f}" in prose, f"{100*epi['nc_cov90']:.1f}")
+
+# 6d. Epinowcast synthetic suite (Table S26).
+suite_path = os.path.join(RES, "official_baseline_suite_epinowcast.json")
+if os.path.exists(suite_path):
+    import numpy as np
+    suite_epi = json.load(open(suite_path, encoding="utf-8"))
+    tab26_path = os.path.join(PAPER, "tables", "table_s26_epinowcast.tex")
+    chk("Table S26 exists", os.path.exists(tab26_path))
+    if os.path.exists(tab26_path):
+        t26 = norm(open(tab26_path, encoding="utf-8").read())
+        regs = ("P0_Base", "P3_Step9", "P6_Freeze7", "G1_GIMisspec")
+        present = [r for r in regs if r in suite_epi and suite_epi[r]["n_outbreaks"] > 0]
+        chk("S26 has four synthetic panels", len(present) == 4, str(present))
+        n_total = sum(suite_epi[r]["n_outbreaks"] for r in present)
+        chk("S26 all forty synthetic fits converged", n_total == 40, str(n_total))
+        chk("S26 'all forty' in prose", "all forty" in prose)
+        quoted = {"P0_Base": ("B1", "B2", "B5"), "P3_Step9": ("B2",),
+                  "P6_Freeze7": ("B1", "B5"), "G1_GIMisspec": ("B1", "B5")}
+        models = {"B1": "B1_ChainLadder_Baseline", "B2": "B2_Triangle_Likelihood",
+                  "B5": "B5_Structured_Surveillance_NPE_Tri"}
+        for r in present:
+            epi_v = f"{suite_epi[r]['nc_logwis']:.4f}"
+            chk(f"S26 {r} epinowcast value", epi_v in t26, epi_v)
+            chk(f"S26 {r} epinowcast value in prose", epi_v in prose, epi_v)
+            z = np.load(os.path.join(RES, "official", "suite", "epinowcast", f"{r}_samples.npz"))
+            idx = z["idx"]
+            for short, full in models.items():
+                a = np.load(os.path.join(RES, "per_outbreak", full + ".npz"))
+                v = f"{float(np.mean(a['nc_logwis'][idx])):.4f}"
+                chk(f"S26 {r} {short} in table", v in t26, v)
+                if short in quoted[r]:
+                    chk(f"S26 {r} {short} in prose", v in prose, v)
 
 # 7b. The standalone dumper agreement quoted in the supplement.
 agr = json.load(open(os.path.join(RES, "dumper_agreement.json"), encoding="utf-8"))

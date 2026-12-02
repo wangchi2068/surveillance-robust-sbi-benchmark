@@ -42,7 +42,7 @@ In the 700-outbreak suite each regime draws its own latent epidemics, so a betwe
 
 The thirteen reporting regimes separate the two original shock regimes into single factors: a delay step of $+3$, $+6$ and $+9$ days at day 42; a reporting freeze of 3, 5 and 7 days with $12\%$ of the frozen reports retained and the remainder dumped on day $h+L$; the step-plus-freeze combination at the middle levels; delay drift; ascertainment shift; weekday pattern; observation overdispersion; and the four routine factors together. Two further regimes replace the spline truth: a piecewise-constant $R_t$ with one intervention and a log-linear $R_t$ with seasonal modulation. The least-squares projection of these paths onto the six-function basis has a maximum absolute log residual of $0.62$ and $0.30$, so both lie outside the hypothesis class of every spline estimator. A final regime simulates the epidemic with $\mathrm{GI}(6.8, 3.6)$ while every estimator assumes $\mathrm{GI}(4.8, 2.3)$.
 
-No estimator is retrained for the version-2 suite: all nine are the released checkpoints, so any change in the ranking is a property of the evaluation design and not of a new fit. The suite contains $1{,}600$ outbreaks (seed $20270101$, SHA-256 \nolinkurl{5fee5dab66040bbe887f78e5ba72a255194c9d2c23ccb3b28c230ece94f942fd}).
+No estimator is retrained for the version-2 suite: all nine are the released checkpoints, so any change in the ranking is a property of the evaluation design and not of a new fit. The suite contains $1{,}600$ outbreaks (seed $20270101$, content SHA-256 \nolinkurl{e7eb88102cc4889054bd5ba203114d0654719dcf37868199a6d5e7ec0d1c2ba5}).
 
 \subsection{Training-Seed Sweep, Equal-Budget Control, and Multiplicity}\label{sec:methods-seeds}
 
@@ -52,16 +52,15 @@ All contrasts other than the two declared headline endpoints are secondary. We r
 
 \subsection{Dual-Input Comparators and Custom Joint HMC Comparator}\label{sec:methods-comparators}
 
-All benchmark estimators output $S = 300$ posterior draws per outbreak (except the custom HMC comparator below, which evaluates $S = 400$ strided draws from $1{,}600$ post-warmup samples) under two matched input protocols (Table~\ref{tab:estimators}):
+All benchmark estimators output $S = 300$ posterior draws per outbreak (except the custom HMC comparator below, which evaluates $S = 400$ strided draws from $1{,}600$ post-warmup samples) under two matched input protocols (the inventory below):
 
 \begin{table}[!tbp]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{2pt}
   \renewcommand{\arraystretch}{1.12}
-  \caption{Estimators compared and the information each one uses. Training distribution $R_0$ denotes the well-specified stationary generator; Nuisance denotes the generator with smooth delay, ascertainment and weekday variation. Nine estimators enter the main comparison; the HMC comparator and the ablation cells are run on subsets or separately.}
-  \label{tab:estimators}
-  \begin{tabular}{@{}l l l l p{4.0cm}@{}}
+  \caption*{Estimators compared and the information each one uses. Training distribution $R_0$ denotes the well-specified stationary generator; Nuisance denotes the generator with smooth delay, ascertainment and weekday variation. Nine estimators enter the main comparison; the HMC comparator and the ablation cells are run on subsets or separately.}
+  \begin{tabular}{@{}l l l l p{4.4cm}@{}}
     \toprule
     ID & Inputs & Training distribution & Calibration & Role and caveat \\
     \midrule
@@ -150,4 +149,4 @@ Real-world evaluation uses the pinned KITmetricslab/RKI German COVID-19 hospital
   \item Wave-clustered ($W=8$) and two-way (wave $\times$ state) block-bootstrap $95\%$ CIs ($B = 2{,}000$) are computed on the full and unbalanced support subsets.
   \item A controlled replay applies author-designed reporting shocks to the 128 real state triangles while preserving $Y_{\mathrm{final},21\mathrm{d}}$. One shock is an assessment-day holiday freeze ($85\%$ withholding on report dates $r \in \{80, 81, 82\}$), the other an abrupt $+3$\,d delay shift on $t \in [70, 83]$. Spearman rank correlations relate the continuous Mahalanobis distance $d_M$ to realized error.
 \end{enumerate}
-The shocks target the stationarity assumptions of trailing-window estimators and are applied to all methods. The official \texttt{baselinenowcast} implementation (R package 0.2.2, 1{,}000 draws per triangle) is run on the same triangles and scored with the same functions, and on the version-2 suite it is run on the stationary, $+9$-day-step and 7-day-freeze regimes, with the in-house comparators recomputed on the subset of outbreaks where it converges. No change-point-aware or short-window comparator is included; the two replays are repeated at three intensities each (Table~\ref{tab:s25_replay_severity}). The as-of triangles are built by truncating a single file of lag-indexed increments with the right-truncation mask and not from archived real-time vintages, so differences between that file and what an analyst would have seen in real time are not represented.
+The shocks target the stationarity assumptions of trailing-window estimators and are applied to all methods. The official \texttt{baselinenowcast} implementation (R package 0.2.2, 1{,}000 draws per triangle) is run on the same triangles and scored with the same functions, and on the version-2 suite it is run on the stationary, $+9$-day-step and 7-day-freeze regimes, with the in-house comparators recomputed on the subset of outbreaks where it converges. In addition, the \texttt{epinowcast} model (R package 0.7.0, CmdStan 2.40.0, two chains, $\delta_{\mathrm{adapt}}=0.95$, maximum tree depth 12, fixed seed, default expectation, latency, report, reference and observation modules) is fitted to the 14 national windows with 800 warm-up and 800 sampling iterations per chain and to ten outbreaks from each of four synthetic regimes with 400 of each (Table~\ref{tab:s26_epinowcast}). No change-point-aware or short-window comparator is included; the two replays are repeated at three intensities each (Table~\ref{tab:s25_replay_severity}). The as-of triangles are built by truncating a single file of lag-indexed increments with the right-truncation mask and not from archived real-time vintages, so differences between that file and what an analyst would have seen in real time are not represented.
