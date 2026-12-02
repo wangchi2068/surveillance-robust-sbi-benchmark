@@ -1,0 +1,1 @@
+{"converged": true, "max_rhat": 1.0156, "min_ess_bulk": 319.8762, "min_ess_tail": 374.4781, "min_ebfmi": 0.7158, "num_divergent": 0, "num_max_treedepth": 0, "chains": 2, "iter_warmup": 400, "iter_sampling": 400, "rule": "max_rhat <= 1.05 and min_ess_bulk >= 100 and num_divergent == 0; Rhat/ESS over parameters excluding pp_* and lp__; treedepth reported separately"}

@@ -8,6 +8,12 @@
 #            last row are treated as unobserved.
 #   out_csv: long table ref_index,draw,value (value = final count for that
 #            reference date). ref_index is 1-based in the input row order.
+#
+# A diagnostics sidecar is written next to the samples, replacing ".csv" with
+# "_diagnostics.json". It records the convergence quantities and the rule used
+# to set the `converged` column, so that no fit is labelled converged without
+# evidence. The Stan model cache is read from ENW_CACHE when set and otherwise
+# kept under the user cache directory.
 suppressPackageStartupMessages({
   library(epinowcast)
   library(data.table)
@@ -63,13 +69,108 @@ fit_opts <- enw_fit_opts(
 
 # Reuse one compiled Stan model across sessions instead of compiling per
 # call (the default cache is a per-session temporary directory).
-enw_set_cache(Sys.getenv("ENW_CACHE", "D:/tmp/enw_cache"))
+enw_cache <- Sys.getenv("ENW_CACHE", "")
+if (!nzchar(enw_cache)) {
+  enw_cache <- file.path(
+    Sys.getenv("XDG_CACHE_HOME", file.path(Sys.getenv("HOME", tempdir()), ".cache")),
+    "enw_stan"
+  )
+}
+dir.create(enw_cache, recursive = TRUE, showWarnings = FALSE)
+enw_set_cache(enw_cache)
 fit <- epinowcast(data = pobs, fit = fit_opts, model = enw_model())
+
+# --- Convergence diagnostics -------------------------------------------------
+# Rule: converged iff max Rhat <= 1.05, min bulk ESS >= 100 and no divergent
+# transition. Rhat and ESS are computed over the model parameters only: the
+# generated quantities (pp_*) and lp__ are excluded. Treedepth counts are
+# written to the sidecar for transparency but do not enter the flag. Every
+# component is recorded so that a reader can apply a different rule.
+fit_obj <- if (length(fit$fit) >= 1) fit$fit[[1]] else NULL
+diag <- if (!is.null(fit_obj)) {
+  tryCatch(as.data.frame(fit_obj$diagnostic_summary()), error = function(e) NULL)
+} else NULL
+summ <- if (!is.null(fit_obj)) {
+  vars <- tryCatch(fit_obj$stan_variables(), error = function(e) NULL)
+  if (!is.null(vars) && length(vars) > 0) {
+    vars <- vars[!grepl("^pp_", vars) & vars != "lp__"]
+    tryCatch(as.data.frame(fit_obj$summary(variables = vars)), error = function(e) NULL)
+  } else {
+    tryCatch(as.data.frame(fit_obj$summary()), error = function(e) NULL)
+  }
+} else NULL
+
+num_divergent <- NA_integer_
+num_max_treedepth <- NA_integer_
+min_ebfmi <- NA_real_
+if (!is.null(diag) && nrow(diag) > 0) {
+  if ("num_divergent" %in% names(diag)) {
+    num_divergent <- sum(diag$num_divergent, na.rm = TRUE)
+  }
+  if ("num_max_treedepth" %in% names(diag)) {
+    num_max_treedepth <- sum(diag$num_max_treedepth, na.rm = TRUE)
+  }
+  if ("ebfmi" %in% names(diag)) {
+    eb <- diag$ebfmi[is.finite(diag$ebfmi)]
+    if (length(eb) > 0) min_ebfmi <- min(eb)
+  }
+}
+max_rhat <- NA_real_
+min_ess_bulk <- NA_real_
+min_ess_tail <- NA_real_
+if (!is.null(summ) && nrow(summ) > 0) {
+  if ("variable" %in% names(summ)) {
+    keep <- !grepl("^pp_", summ$variable) & summ$variable != "lp__"
+    summ <- summ[keep, , drop = FALSE]
+  }
+  if ("rhat" %in% names(summ)) {
+    rh <- summ$rhat[is.finite(summ$rhat)]
+    if (length(rh) > 0) max_rhat <- max(rh)
+  }
+  if ("ess_bulk" %in% names(summ)) {
+    es <- summ$ess_bulk[is.finite(summ$ess_bulk)]
+    if (length(es) > 0) min_ess_bulk <- min(es)
+  }
+  if ("ess_tail" %in% names(summ)) {
+    et <- summ$ess_tail[is.finite(summ$ess_tail)]
+    if (length(et) > 0) min_ess_tail <- min(et)
+  }
+}
+
+converged <- isTRUE(
+  !is.na(max_rhat) && !is.na(min_ess_bulk) && !is.na(num_divergent) &&
+  max_rhat <= 1.05 && min_ess_bulk >= 100 && num_divergent == 0
+)
+
+num_or_null <- function(x) if (is.na(x)) "null" else as.character(x)
+fmt_or_null <- function(x) if (is.na(x)) "null" else sprintf("%.4f", x)
+diag_path <- sub("\\.csv$", "_diagnostics.json", out_csv)
+writeLines(
+  paste0(
+    "{",
+    sprintf('"converged": %s, ', if (isTRUE(converged)) "true" else "false"),
+    sprintf('"max_rhat": %s, ', fmt_or_null(max_rhat)),
+    sprintf('"min_ess_bulk": %s, ', fmt_or_null(min_ess_bulk)),
+    sprintf('"min_ess_tail": %s, ', fmt_or_null(min_ess_tail)),
+    sprintf('"min_ebfmi": %s, ', fmt_or_null(min_ebfmi)),
+    sprintf('"num_divergent": %s, ', num_or_null(num_divergent)),
+    sprintf('"num_max_treedepth": %s, ', num_or_null(num_max_treedepth)),
+    sprintf('"chains": %d, "iter_warmup": %d, "iter_sampling": %d, ', chains, iter_warmup, iter_sampling),
+    '"rule": "max_rhat <= 1.05 and min_ess_bulk >= 100 and num_divergent == 0; Rhat/ESS over parameters excluding pp_* and lp__; treedepth reported separately"',
+    "}"
+  ),
+  diag_path
+)
+message(sprintf(
+  "diagnostics: converged=%s max_rhat=%s min_ess_bulk=%s divergent=%s maxtd=%s",
+  converged, fmt_or_null(max_rhat), fmt_or_null(min_ess_bulk),
+  num_or_null(num_divergent), num_or_null(num_max_treedepth)
+))
 
 samples <- as.data.table(summary(fit, type = "nowcast_samples"))
 samples[, ref_index := as.integer(as.Date(reference_date) - base_date) + 1L]
 out <- samples[, .(ref_index, value = sample)]
 setorder(out, ref_index)
 out[, draw := seq_len(.N), by = ref_index]
-out[, `:=`(engine = "epinowcast", target = "nowcast", converged = TRUE)]
+out[, `:=`(engine = "epinowcast", target = "nowcast", converged = converged)]
 fwrite(out, out_csv)

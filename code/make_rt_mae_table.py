@@ -41,6 +41,11 @@ LABELS = {
 }
 BOOT = 5000
 SEED = 20260901
+CRN_REGIMES = {
+    "P0_Base", "P1_Step3", "P2_Step6", "P3_Step9",
+    "P4_Freeze3", "P5_Freeze5", "P6_Freeze7", "P7_Step6Freeze5",
+    "P8_Drift", "P9_Ascertain", "P10_Weekday", "P11_Overdisp", "P12_All",
+}
 
 
 def f4(x: float) -> str:
@@ -66,20 +71,35 @@ def main() -> None:
     if not (a["regime"] == b["regime"]).all():
         raise SystemExit("per-outbreak regime vectors differ between B5 and B2")
     grp = a["group"]
+    reg = a["regime"].astype(str)
     blocks = list(dict.fromkeys(grp.tolist()))
-    idx_by = [np.where(grp == g)[0] for g in blocks]
     d = a["rt_err14"] - b["rt_err14"]
 
     rng = np.random.default_rng(SEED)
-    boot_pool = np.empty(BOOT)
-    boot_blk = {g: np.empty(BOOT) for g in blocks}
-    for k in range(BOOT):
-        vals = []
-        for g, ix in zip(blocks, idx_by):
-            pick = rng.choice(ix, size=len(ix), replace=True)
-            boot_blk[g][k] = d[pick].mean()
-            vals.append(d[pick])
-        boot_pool[k] = np.concatenate(vals).mean()
+    # CRN epidemic-cluster bootstrap: draw ONE shared resample over the 100 latent
+    # epidemics across all 13 CRN reporting regimes, plus independent draws for S1, S2, G1.
+    crn_draws = rng.integers(0, 100, size=(BOOT, 100))
+    indep_draws = {r: rng.integers(0, 100, size=(BOOT, 100)) for r in ("S1_PiecewiseRt", "S2_LogLinearRt", "G1_GIMisspec")}
+
+    boot_blk = {g: np.zeros(BOOT, dtype=np.float64) for g in blocks}
+    boot_pool = np.zeros(BOOT, dtype=np.float64)
+    total_n = len(d)
+    for g in blocks:
+        m_g = grp == g
+        regs_g = list(dict.fromkeys(reg[m_g]))
+        n_g = int(m_g.sum())
+        acc = np.zeros(BOOT, dtype=np.float64)
+        crn_g = [r for r in regs_g if r in CRN_REGIMES]
+        if crn_g:
+            mat = np.stack([d[reg == r] for r in crn_g], axis=1)
+            acc += mat.sum(axis=1)[crn_draws].sum(axis=1)
+        for r in regs_g:
+            if r not in CRN_REGIMES:
+                vec = d[reg == r]
+                acc += vec[indep_draws[r]].sum(axis=1)
+        boot_blk[g] = acc / n_g
+        boot_pool += acc
+    boot_pool /= total_n
 
     def row(g: str) -> dict:
         m = grp == g
@@ -115,9 +135,9 @@ def main() -> None:
         "models": {"first": B5, "second": B2},
         "difference": "first minus second; lower is better for the first model",
         "bootstrap": {
-            "design": ("stratified paired bootstrap over outbreaks (resample outbreaks "
-                       "with replacement within each block, same resampled outbreaks for "
-                       "both models)"),
+            "design": ("epidemic-cluster paired bootstrap (sharing the latent-epidemic resample "
+                       "across the thirteen paired reporting regimes and resampling independently "
+                       "within S1, S2, G1)"),
             "resamples": BOOT,
             "seed": SEED,
             "interval": "percentile [2.5%, 97.5%]",
@@ -135,9 +155,9 @@ def main() -> None:
         "\\caption{Recent-14-day $R_t$ mean absolute error (MAE, in $R_t$ units) of the "
         "structured surveillance NPE $B_5$ and the triangle likelihood $B_2$, by mechanism "
         "block and pooled over all 1{,}600 outbreaks of the version-2 suite. Differences are "
-        "$B_5-B_2$. The 95\\% intervals are percentile intervals from 5{,}000 stratified paired "
-        "bootstrap resamples that draw outbreaks with replacement within each block and apply "
-        "the same resampled outbreaks to both models. Lower MAE is better, so a negative "
+        "$B_5-B_2$. The 95\\% intervals are percentile intervals from 5{,}000 epidemic-cluster paired "
+        "bootstrap resamples (sharing the latent-epidemic resample across the thirteen paired reporting "
+        "regimes and resampling independently within each truth-family regime). Lower MAE is better, so a negative "
         "difference favours $B_5$. Block labels follow Table~\\ref{tab:v2_contrasts}, with "
         "out-of-family the two $R_t$ truth families outside the spline basis and GI the "
         "generation interval.}",

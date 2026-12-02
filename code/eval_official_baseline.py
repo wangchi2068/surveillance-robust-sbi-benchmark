@@ -49,7 +49,7 @@ def export_triangle(tri: np.ndarray, path: str) -> None:
 
 
 def run_one(tri: np.ndarray, work: str, tag: str, rargs: list[str], script: str = R_SCRIPT,
-            timeout: int = 5400) -> np.ndarray:
+            timeout: int = 5400, diag_dir: str | None = None) -> tuple:
     """Return (draws, n_ref) samples for the nowcast reference dates.
 
     R connections mangle non-ASCII paths on this platform, so the exchange
@@ -75,7 +75,39 @@ def run_one(tri: np.ndarray, work: str, tag: str, rargs: list[str], script: str 
         arr[int(r["draw"]) - 1, pos[int(r["ref_index"])]] = float(r["value"])
     if not np.all(np.isfinite(arr)):
         raise RuntimeError(f"non-finite samples on {tag}")
-    return arr, refs
+    diag = {}
+    diag_path = os.path.join(work, csv_out[:-4] + "_diagnostics.json")
+    if os.path.exists(diag_path):
+        diag = json.load(open(diag_path, encoding="utf-8"))
+        diag["tag"] = tag
+        if diag_dir:
+            os.makedirs(diag_dir, exist_ok=True)
+            shutil.copy2(diag_path, os.path.join(diag_dir, f"{tag}_diagnostics.json"))
+    return arr, refs, diag
+
+
+def summarise_diag(diags: list[dict]) -> dict:
+    """Aggregate per-triangle MCMC diagnostics; empty when the engine writes none."""
+    diags = [d for d in diags if d]
+    if not diags:
+        return {}
+    def vals(k):
+        return [d[k] for d in diags if isinstance(d.get(k), (int, float)) and d[k] is not None]
+    rh, ess = vals("max_rhat"), vals("min_ess_bulk")
+    eb = vals("min_ebfmi")
+    return {
+        "n": len(diags),
+        "n_converged": sum(bool(d.get("converged")) for d in diags),
+        "n_not_converged": sum(not bool(d.get("converged")) for d in diags),
+        "not_converged_tags": [d["tag"] for d in diags if not bool(d.get("converged"))],
+        "max_rhat": max(rh) if rh else None,
+        "min_ess_bulk": min(ess) if ess else None,
+        "min_ebfmi": min(eb) if eb else None,
+        "rule": ("max_rhat <= 1.05 and min_ess_bulk >= 100 and num_divergent == 0; "
+                 "Rhat/ESS over parameters excluding pp_* and lp__"),
+        "num_divergent": sum(int(d.get("num_divergent") or 0) for d in diags),
+        "num_max_treedepth": sum(int(d.get("num_max_treedepth") or 0) for d in diags),
+    }
 
 
 def score_nowcast(samples: np.ndarray, y_true: np.ndarray) -> dict:
@@ -126,7 +158,12 @@ def main() -> None:
         result = {}
         for panel, (y21, yall) in (("national", (d["nat_y_fin_21d"], d["nat_y_fin_all"])),
                                    ("states", (d["st_y_fin_21d"], d["st_y_fin_all"]))):
-            samples = np.load(os.path.join(keep_dir, f"{panel}_samples.npz"))["samples"]
+            cand = os.path.join(keep_dir, f"{panel}_samples.npz")
+            if not os.path.exists(cand):
+                cand = os.path.join(OUT_DIR, "official", args.source, f"{panel}_samples.npz")
+            if not os.path.exists(cand):
+                continue
+            samples = np.load(cand)["samples"]
             result[panel] = {
                 "n_triangles": int(samples.shape[0]),
                 "draws": int(samples.shape[1]),
@@ -134,8 +171,10 @@ def main() -> None:
                 "vs_final_all": score_nowcast(samples, np.asarray(yall)[:, -14:]),
             }
         result["seconds"] = 0.0
-        result["r_package"] = "baselinenowcast (rescored from saved samples)"
-        with open(os.path.join(OUT_DIR, "official_baseline_rki.json"), "w", encoding="utf-8") as f:
+        result["r_package"] = f"{args.engine} (rescored from saved samples)"
+        suffix = "" if args.engine == "baselinenowcast" else f"_{args.engine}"
+        out_rescore = os.path.join(OUT_DIR, f"official_baseline_{args.source}{suffix}.json")
+        with open(out_rescore, "w", encoding="utf-8") as f:
             json.dump(result, f, indent=2)
         print(json.dumps(result, indent=2))
         return
@@ -150,16 +189,19 @@ def main() -> None:
         result = {}
         for panel, (T_obs, y21, yall) in panels.items():
             n = T_obs.shape[0]
-            series, ok_idx, failed = [], [], []
+            series, ok_idx, failed, diags = [], [], [], []
             for i in range(n):
                 try:
-                    samples, refs = run_one(T_obs[i], work, f"{panel}_{i}", rargs, script)
+                    samples, refs, diag = run_one(T_obs[i], work, f"{panel}_{i}", rargs,
+                                                  script, diag_dir=keep_dir)
                 except RuntimeError:
                     failed.append(i)
                     continue
                 take = [j for j, r in enumerate(refs) if r >= 71]  # 1-based rows 71..84
                 series.append(samples[:, take])
                 ok_idx.append(i)
+                if diag:
+                    diags.append(diag)
                 if (i + 1) % 20 == 0:
                     print(f"  {panel} {i+1}/{n} ({time.perf_counter()-t_start:.0f}s)", flush=True)
             samples = np.stack(series, axis=0)
@@ -171,7 +213,8 @@ def main() -> None:
                 "n_triangles": int(len(ok_idx)),
                 "n_failed": int(len(failed)),
                 "ok_index": [int(x) for x in ok_idx],
-                "draws": args.draws,
+                "draws": int(samples.shape[1]),
+                "diagnostics": summarise_diag(diags),
                 "vs_final_21d": {k: v for k, v in score_nowcast(samples, y_true21).items()},
                 "vs_final_all": {k: v for k, v in score_nowcast(samples, y_true_all).items()},
             }
@@ -185,16 +228,19 @@ def main() -> None:
         result = {}
         for reg in args.regimes.split(","):
             idx = np.where(regimes == reg)[0][: args.n]
-            series, ok_idx, failed = [], [], []
+            series, ok_idx, failed, diags = [], [], [], []
             for k, i in enumerate(idx):
                 try:
-                    samples, refs = run_one(T_obs[i], work, f"{reg}_{i}", rargs, script)
+                    samples, refs, diag = run_one(T_obs[i], work, f"{reg}_{i}", rargs,
+                                                  script, diag_dir=keep_dir)
                 except RuntimeError:
                     failed.append(int(i))
                     continue
                 take = [j for j, r in enumerate(refs) if r >= 71]
                 series.append(samples[:, take])
                 ok_idx.append(int(i))
+                if diag:
+                    diags.append(diag)
                 if (k + 1) % 20 == 0:
                     print(f"  {reg} {k+1}/{len(idx)} ({time.perf_counter()-t_start:.0f}s)", flush=True)
             ok_idx = np.asarray(ok_idx, dtype=np.int64)
@@ -203,7 +249,8 @@ def main() -> None:
             result[reg] = {
                 "n_outbreaks": int(len(ok_idx)),
                 "n_failed": int(len(failed)),
-                "draws": args.draws,
+                "draws": int(samples.shape[1]),
+                "diagnostics": summarise_diag(diags),
                 "nc_logwis": sc["nc_logwis"],
                 "nc_cov90": sc["nc_cov90"],
                 "nc_logwis_per_case": sc["nc_logwis_per_case"],
@@ -218,7 +265,7 @@ def main() -> None:
         "chains": args.chains if args.engine == "epinowcast" else None,
         "warmup": args.warmup if args.engine == "epinowcast" else None,
         "sampling": args.sampling if args.engine == "epinowcast" else None,
-        "draws": args.draws,
+        "draws_requested": args.draws if args.engine == "baselinenowcast" else None,
     }
     result["r_package"] = subprocess.run(
         [RSCRIPT, "-e", f'cat(as.character(packageVersion("{args.engine}")))'],

@@ -7,6 +7,8 @@ Runs:
   2. Core unit tests (`tests/test_core.py`)
   3. Empirical RKI vintage audit check (`real_data/audit_rki_vintages.py`)
   4. Auxiliary experiment JSON integrity check (`ablation_2x2`, `rnpe_sweep`, `mcmc_gold`)
+  4a. Verification of the version-1 suite against the committed file by content digest
+      (`benchmark/freeze_benchmark.py --compare`; nothing is written)
   4b. Verification of the version-2 suite against the committed file by content digest
       (`benchmark/freeze_benchmark_v2.py --compare`; nothing is written)
   4c. Benjamini-Hochberg family over the pairwise contrasts (`code/analysis_multiplicity.py`)
@@ -167,6 +169,9 @@ def main() -> None:
     run_step([py, "-B", "tests/test_core.py"], "2. Core Unit Tests")
     run_step([py, "-B", "real_data/audit_rki_vintages.py"], "3. Empirical RKI Vintage Audit")
     check_auxiliary_jsons()
+    run_step([py, "-B", "benchmark/freeze_benchmark.py",
+              "--compare", "benchmark/frozen_suite_700.npz"],
+             "4a. Version-1 Suite Verification (content digest)")
     run_step([py, "-B", "benchmark/freeze_benchmark_v2.py",
               "--compare", "benchmark/frozen_suite_v2.npz"],
              "4b. Version-2 Suite Verification (content digest)")

@@ -2,18 +2,19 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{The \texttt{epinowcast} model (R package 0.7.0, CmdStan 2.40.0, two chains, 800 warm-up and 800 sampling iterations per chain on the national window and 400 of each on the synthetic rows) on the same triangles used for the official baseline comparison, with generation-interval misspecification added on the synthetic rows. Entries are nowcast log-WIS with $90\%$ coverage in brackets. The in-house comparators are scored on the same windows, and on the synthetic rows on the outbreaks where \texttt{epinowcast} converged.}
+\caption{The \texttt{epinowcast} model (R package 0.7.0, CmdStan 2.40.0, two chains, 400 warm-up and 400 sampling iterations per chain on both the national windows and the synthetic rows, giving 800 retained posterior draws per triangle) on the same triangles used for the official baseline comparison, with generation-interval misspecification added on the synthetic rows. Entries are nowcast log-WIS with $90\%$ coverage in brackets. The in-house comparators are scored on the same windows and on all forty synthetic outbreaks. $n_{\mathrm{conv}}$ counts fits with max $\hat{R} \le 1.05$, min bulk ESS $\ge 100$ and no divergent transition.}
 \label{tab:s26_epinowcast}
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-Panel & Epinowcast & $B_1$ & $B_2$ & $B_5$ & $n$ \\
+Panel & Epinowcast & $B_1$ & $B_2$ & $B_5$ & $n$ & $n_{\mathrm{conv}}$ \\
 \midrule
-RKI National DE & 0.0600 (0.959) & 0.0356 (0.893) & 0.0413 (0.898) & 0.0359 (0.985) & 14 \\
+RKI National DE & 0.0607 (0.959) & 0.0356 (0.893) & 0.0413 (0.898) & 0.0359 (0.985) & 14 & 14 \\
 \addlinespace
-Synthetic stationary & 0.0462 (0.843) & 0.0345 (0.957) & 0.0416 (0.829) & 0.0469 (0.979) & 10 \\
-Synthetic $+9$\,d step & 0.7589 (0.279) & 0.1087 (0.950) & 0.0941 (0.814) & 0.1524 (0.779) & 10 \\
-Synthetic 7-day freeze & 0.1670 (0.814) & 0.2287 (0.636) & 0.2364 (0.500) & 0.2059 (0.686) & 10 \\
-Synthetic GI misspecification & 0.0374 (0.907) & 0.0334 (0.993) & 0.0344 (0.907) & 0.0454 (0.971) & 10 \\
+Synthetic stationary & 0.0453 (0.864) & 0.0345 (0.957) & 0.0416 (0.829) & 0.0469 (0.979) & 10 & 10 \\
+Synthetic $+9$\,d step & 0.7598 (0.279) & 0.1087 (0.950) & 0.0941 (0.814) & 0.1524 (0.779) & 10 & 10 \\
+Synthetic 7-day freeze & 0.1681 (0.807) & 0.2287 (0.636) & 0.2364 (0.500) & 0.2059 (0.686) & 10 & 10 \\
+Synthetic GI misspecification & 0.0379 (0.900) & 0.0334 (0.993) & 0.0344 (0.907) & 0.0454 (0.971) & 10 & 9 \\
 \bottomrule
 \end{tabular}
+\par\smallskip\footnotesize Paired differences (\texttt{epinowcast} $-$ $B_5$, nowcast log-WIS; 95\% percentile intervals from 5{,}000 resamples within regime, negative values favour \texttt{epinowcast}): stationary $-$0.0016 [$-$0.0102,+0.0071]; $+9$\,d step +0.6074 [+0.3329,+0.8667]; 7-day freeze $-$0.0378 [$-$0.0855,+0.0003]; GI misspecification $-$0.0075 [$-$0.0214,+0.0047].
 \end{table}

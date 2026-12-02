@@ -32,6 +32,11 @@ FREEZE_GRID = ["P4_Freeze3", "P5_Freeze5", "P6_Freeze7"]
 SINGLE_FACTORS = ["P1_Step3", "P5_Freeze5", "P8_Drift", "P9_Ascertain", "P10_Weekday", "P11_Overdisp"]
 COMBINED = ["P7_Step6Freeze5", "P12_All"]
 OUT_FAMILY = ["S1_PiecewiseRt", "S2_LogLinearRt"]
+CRN_REGIMES = {
+    "P0_Base", "P1_Step3", "P2_Step6", "P3_Step9",
+    "P4_Freeze3", "P5_Freeze5", "P6_Freeze7", "P7_Step6Freeze5",
+    "P8_Drift", "P9_Ascertain", "P10_Weekday", "P11_Overdisp", "P12_All",
+}
 MODELS = [
     "A1_Likelihood_Spline", "A2_Naive_NPE", "A3_Generic_Robust_NPE",
     "A4_Structured_Surveillance_NPE", "B1_ChainLadder_Baseline",
@@ -62,19 +67,58 @@ def boot_mean_ci(x: np.ndarray, B: int, rng: np.random.Generator) -> tuple[float
 
 
 def paired_within_regime(a: dict, b: dict, metric: str, B: int, rng: np.random.Generator):
-    """Mean of a-b over all outbreaks, stratifying the bootstrap by regime."""
-    reg = a["regime"]
+    """Mean of a-b over all outbreaks, using CRN epidemic-cluster bootstrap.
+
+    The 13 reporting regimes share one batch of 100 latent epidemics in identical
+    order, so each bootstrap replicate draws ONE shared resample over those 100
+    epidemics across all 13 CRN regimes plus independent resamples for S1, S2, G1.
+    """
+    reg = a["regime"].astype(str)
     d = a[metric] - b[metric]
     regimes = list(dict.fromkeys(reg))
-    idx_by = [np.where(reg == r)[0] for r in regimes]
-    boot = np.empty(B)
-    for k in range(B):
-        picks = [rng.choice(ix, size=len(ix), replace=True) for ix in idx_by]
-        boot[k] = np.concatenate([d[p] for p in picks]).mean()
+    crn_regs = [r for r in regimes if r in CRN_REGIMES]
+    indep_regs = [r for r in regimes if r not in CRN_REGIMES]
+    crn_mat = np.stack([d[reg == r] for r in crn_regs], axis=1)  # (100, n_crn)
+    indep_vecs = [d[reg == r] for r in indep_regs]
+    n_crn_ep = crn_mat.shape[0]
+    total_n = len(d)
+
+    c_draws = rng.integers(0, n_crn_ep, size=(B, n_crn_ep))
+    boot_sum = crn_mat.sum(axis=1)[c_draws].sum(axis=1)
+    for vec in indep_vecs:
+        n_v = len(vec)
+        i_draws = rng.integers(0, n_v, size=(B, n_v))
+        boot_sum = boot_sum + vec[i_draws].sum(axis=1)
+    boot = boot_sum / total_n
     return {
         "mean": float(d.mean()),
         "ci": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
     }
+
+
+def crn_group_boot_ci(
+    d_full: np.ndarray, reg_full: np.ndarray, grp_mask: np.ndarray, B: int, rng: np.random.Generator
+) -> tuple[float, float, float]:
+    """Paired bootstrap CI within a group, clustering across CRN regimes."""
+    reg_sub = reg_full[grp_mask]
+    d_sub = d_full[grp_mask]
+    regs_in_grp = list(dict.fromkeys(reg_sub.astype(str)))
+    crn_regs = [r for r in regs_in_grp if r in CRN_REGIMES]
+    indep_regs = [r for r in regs_in_grp if r not in CRN_REGIMES]
+    total_n = len(d_sub)
+    boot_sum = np.zeros(B, dtype=np.float64)
+    if crn_regs:
+        crn_mat = np.stack([d_sub[reg_sub == r] for r in crn_regs], axis=1)
+        n_c = crn_mat.shape[0]
+        c_draws = rng.integers(0, n_c, size=(B, n_c))
+        boot_sum = boot_sum + crn_mat.sum(axis=1)[c_draws].sum(axis=1)
+    for r in indep_regs:
+        vec = d_sub[reg_sub == r]
+        n_v = len(vec)
+        i_draws = rng.integers(0, n_v, size=(B, n_v))
+        boot_sum = boot_sum + vec[i_draws].sum(axis=1)
+    boot = boot_sum / total_n
+    return float(d_sub.mean()), float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))
 
 
 def regime_effect(model: dict, regime: str, base: str, metric: str, B: int, rng):
@@ -97,7 +141,16 @@ def main() -> None:
     M = load_models()
     print("loaded:", ", ".join(M))
 
-    res: dict = {"boot": args.boot, "seed": args.seed, "models": {}, "scoreboard": {}}
+    res: dict = {
+        "boot": args.boot,
+        "seed": args.seed,
+        "bootstrap_design": (
+            "CRN epidemic-cluster bootstrap (shared latent epidemic resample across 13 "
+            "reporting regimes; independent within S1, S2, G1)"
+        ),
+        "models": {},
+        "scoreboard": {},
+    }
 
     # Rebuild the regime/group scoreboard from the per-outbreak files so that the
     # scoreboard and the paired analysis can never drift apart.
@@ -173,14 +226,15 @@ def main() -> None:
         }
         entry = {}
         groups = M[a].get("group")
+        reg_a = M[a]["regime"].astype(str)
         if groups is not None:
             for grp in dict.fromkeys(groups):
-                ma, mb = groups == grp, groups == grp
+                ma = groups == grp
                 entry[grp] = {}
                 for k in ("wis14", "cov90_14", "nc_logwis"):
                     if k in M[a] and k in M[b]:
-                        d = M[a][k][ma] - M[b][k][mb]
-                        mean, lo, hi = boot_mean_ci(d, args.boot, rng)
+                        d_full = M[a][k] - M[b][k]
+                        mean, lo, hi = crn_group_boot_ci(d_full, reg_a, ma, args.boot, rng)
                         entry[grp][k] = {"mean": mean, "ci": [lo, hi], "n": int(ma.sum())}
         res.setdefault("contrasts_by_group", {})[f"{a}_minus_{b}"] = entry
 

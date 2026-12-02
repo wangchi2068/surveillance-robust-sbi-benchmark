@@ -2,23 +2,23 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Paired regime contrasts on the version-2 suite, by mechanism. Differences are recent-14-day $R_t$ WIS (first model minus second) with 95\% percentile intervals from 5{,}000 stratified bootstrap resamples over outbreaks. Negative values favour the first model. Each contrast is computed within regime and then averaged over the regimes of the block, so it is not affected by the composition of the suite.}
+\caption{Paired regime contrasts on the version-2 suite, by mechanism. Differences are recent-14-day $R_t$ WIS (first model minus second) with 95\% percentile intervals from 5{,}000 epidemic-cluster bootstrap resamples over outbreaks (sharing latent-epidemic draws across coupled reporting regimes and resampling independently within truth-family regimes). Negative values favour the first model. Each contrast is computed within regime and then averaged over the regimes of the block, so it is not affected by the composition of the suite.}
 \label{tab:v2_contrasts}
 \begin{tabular}{lrrr}
 \toprule
 Mechanism & $B_5-B_2$ & 95\% interval & $B_5-B_1$ \\
 \midrule
-Well-specified reference & $-$0.0014 & [$-$0.0082, +0.0045] & $-$0.0448 \\
-Delay step ($+3/+6/+9$\,d) & +0.0003 & [$-$0.0048, +0.0054] & $-$0.0461 \\
-Freeze (3/5/7\,d) & $-$0.0083 & [$-$0.0128, $-$0.0040] & $-$0.0726 \\
-Step $+$ freeze & $-$0.0043 & [$-$0.0139, +0.0043] & $-$0.0647 \\
-Delay drift & $-$0.0049 & [$-$0.0143, +0.0035] & $-$0.0465 \\
-Ascertainment shift & $-$0.0020 & [$-$0.0097, +0.0048] & $-$0.0455 \\
-Weekday pattern & $-$0.0004 & [$-$0.0075, +0.0062] & $-$0.0586 \\
-Overdispersion & $-$0.0008 & [$-$0.0066, +0.0048] & $-$0.0540 \\
-All routine factors & +0.0000 & [$-$0.0075, +0.0071] & $-$0.0521 \\
-Out-of-family $R_t$ & +0.0079 & [+0.0049, +0.0109] & $-$0.0102 \\
-Generation-interval misspecification & $-$0.0163 & [$-$0.0244, $-$0.0088] & $-$0.0409 \\
+Well-specified reference & $-$0.0014 & [$-$0.0083, +0.0044] & $-$0.0448 \\
+Delay step ($+3/+6/+9$\,d) & +0.0003 & [$-$0.0082, +0.0079] & $-$0.0461 \\
+Freeze (3/5/7\,d) & $-$0.0083 & [$-$0.0137, $-$0.0031] & $-$0.0726 \\
+Step $+$ freeze & $-$0.0043 & [$-$0.0136, +0.0047] & $-$0.0647 \\
+Delay drift & $-$0.0049 & [$-$0.0142, +0.0033] & $-$0.0465 \\
+Ascertainment shift & $-$0.0020 & [$-$0.0097, +0.0051] & $-$0.0455 \\
+Weekday pattern & $-$0.0004 & [$-$0.0077, +0.0061] & $-$0.0586 \\
+Overdispersion & $-$0.0008 & [$-$0.0068, +0.0046] & $-$0.0540 \\
+All routine factors & +0.0000 & [$-$0.0076, +0.0069] & $-$0.0521 \\
+Out-of-family $R_t$ & +0.0079 & [+0.0051, +0.0109] & $-$0.0102 \\
+Generation-interval misspecification & $-$0.0163 & [$-$0.0242, $-$0.0089] & $-$0.0409 \\
 \bottomrule
 \end{tabular}
 \end{table}

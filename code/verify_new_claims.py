@@ -80,6 +80,8 @@ def cov_pooled(key):
 
 def ci_pair(e):
     lo, hi = e["ci"]
+    if lo < 0 < hi:
+        return f"[{lo:+.4f}, {hi:+.4f}]"
     return f"[{lo:.4f}, {hi:.4f}]"
 
 
@@ -87,7 +89,7 @@ need("abstract", "$1{,}600$ outbreaks", "abstract v2 suite size")
 w = CP["wis14"]
 need("abstract", f"${w['mean']:.4f}$, 95\\% interval ${ci_pair(w)}$", "abstract v2 pooled R_t WIS")
 c5, c2 = cov_pooled("B5_Structured_Surveillance_NPE_Tri"), cov_pooled("B2_Triangle_Likelihood")
-need("abstract", f"${100*c5:.1f}\\%$ coverage against ${100*c2:.1f}\\%$", "abstract v2 coverage")
+need("abstract", f"${100*c5:.1f}\\%$ recent-14-day $R_t$ coverage against ${100*c2:.1f}\\%$", "abstract v2 coverage")
 fz = CB["Freeze"]["wis14"]
 need("abstract", f"${fz['mean']:.4f}$, ${ci_pair(fz)}$", "abstract freeze block")
 gi = CB["TransmissionMisspec"]["wis14"]

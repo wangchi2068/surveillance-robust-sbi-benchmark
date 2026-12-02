@@ -161,6 +161,13 @@ chk("R_t MAE out-of-family block in prose", f"{blocks['OutOfFamilyTruth']['diff_
 chk("R_t MAE GI block in prose", f"{blocks['TransmissionMisspec']['diff_b5_minus_b2']:+.4f}" in prose,
     f"{blocks['TransmissionMisspec']['diff_b5_minus_b2']:+.4f}")
 
+# 5c. Multiplicity v2 summary in prose.
+mult = json.load(open(os.path.join(ROOT, "results", "review_round4", "multiplicity.json"), encoding="utf-8"))["v2"]
+n_surv = sum(1 for x in mult["contrasts"] if x["q"] < 0.05)
+chk("multiplicity v2 survive count", f"and {n_surv} survive on the version-2 suite" in prose, str(n_surv))
+b2_b5_q = next(x["q"] for x in mult["contrasts"] if {x["a"], x["b"]} == {"B2", "B5"})
+chk("multiplicity v2 B5-B2 q-value", f"q={b2_b5_q:.3f}" in prose, f"{b2_b5_q:.3f}")
+
 # 6b. RKI replay severity sweep.
 replay = json.load(open(os.path.join(ROOT, "results", "step3_rki_results.json"), encoding="utf-8"))["adversarial_rki_replay"]
 for key, b5v, b1v in (("HolidayFreeze_AtEval_r30", None, None), ("HolidayFreeze_AtEval_r05", None, None),
@@ -209,10 +216,40 @@ if os.path.exists(suite_path):
         present = [r for r in regs if r in suite_epi and suite_epi[r]["n_outbreaks"] > 0]
         chk("S26 has four synthetic panels", len(present) == 4, str(present))
         n_total = sum(suite_epi[r]["n_outbreaks"] for r in present)
-        chk("S26 all forty synthetic fits converged", n_total == 40, str(n_total))
+        chk("S26 all forty synthetic fits present", n_total == 40, str(n_total))
         chk("S26 'all forty' in prose", "all forty" in prose)
-        quoted = {"P0_Base": ("B1", "B2", "B5"), "P3_Step9": ("B2",),
-                  "P6_Freeze7": ("B1", "B5"), "G1_GIMisspec": ("B1", "B5")}
+
+        # Draw metadata must match the scored arrays, not the config request.
+        nat = json.load(open(epi_path, encoding="utf-8"))["national"]
+        chk("national epinowcast draws recorded", nat.get("draws") == 800, str(nat.get("draws")))
+        draws = {suite_epi[r].get("draws") for r in present}
+        chk("suite epinowcast draws recorded", draws == {800}, str(draws))
+        chk("S26 draw count in caption", "800 retained posterior draws per triangle" in t26, "caption")
+        chk("draw count in methods", "800 retained posterior draws per triangle" in prose, "methods")
+        nat_conv = (nat.get("diagnostics") or {}).get("n_converged")
+        chk("national epinowcast convergence recorded", nat_conv == 14, str(nat_conv))
+        chk("S26 national n_conv row",
+            f"& {nat['n_triangles']} & {nat_conv} \\\\" in t26, str(nat_conv))
+
+        # Paired epinowcast - B5 differences, recomputed with the table's seed.
+        def paired(a, b, n_boot=5000, seed=20261202):
+            rng = np.random.default_rng(seed)
+            d = np.asarray(a) - np.asarray(b)
+            ii = rng.integers(0, d.size, size=(n_boot, d.size))
+            return (float(d.mean()),) + tuple(float(v) for v in np.percentile(d[ii].mean(axis=1), [2.5, 97.5]))
+
+        quoted_pairs = ("P3_Step9", "P6_Freeze7", "G1_GIMisspec")
+        for r in present:
+            z = np.load(os.path.join(RES, "official", "suite", "epinowcast", f"{r}_samples.npz"))
+            b5 = np.load(os.path.join(RES, "per_outbreak", "B5_Structured_Surveillance_NPE_Tri.npz"))["nc_logwis"][z["idx"]]
+            mu, lo, hi = paired(suite_epi[r]["nc_logwis_per_case"], b5)
+            chk(f"S26 {r} paired difference in table",
+                all(f"{v:.4f}" in t26 for v in (mu, lo, hi)), f"{mu:.4f}")
+            if r in quoted_pairs:
+                chk(f"S26 {r} paired difference in prose",
+                    all(v in prose for v in (f"{mu:+.4f}", f"{lo:.4f}", f"{hi:.4f}")), f"{mu:+.4f}")
+        quoted = {"P0_Base": ("B1", "B2", "B5"), "P3_Step9": ("B5",),
+                  "P6_Freeze7": ("B5",), "G1_GIMisspec": ("B5",)}
         models = {"B1": "B1_ChainLadder_Baseline", "B2": "B2_Triangle_Likelihood",
                   "B5": "B5_Structured_Surveillance_NPE_Tri"}
         for r in present:
@@ -227,6 +264,9 @@ if os.path.exists(suite_path):
                 chk(f"S26 {r} {short} in table", v in t26, v)
                 if short in quoted[r]:
                     chk(f"S26 {r} {short} in prose", v in prose, v)
+            nconv = (suite_epi[r].get("diagnostics") or {}).get("n_converged")
+            chk(f"S26 {r} n and n_conv",
+                f"& {suite_epi[r]['n_outbreaks']} & {nconv} \\\\" in t26, str(nconv))
 
 # 7b. The standalone dumper agreement quoted in the supplement.
 agr = json.load(open(os.path.join(RES, "dumper_agreement.json"), encoding="utf-8"))

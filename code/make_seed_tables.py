@@ -20,7 +20,7 @@ TAB = os.path.join(STUDY_DIR, "paper", "tables")
 
 ARM_LABEL = {
     "B5": r"$B_5$",
-    "B5_noCL": r"$B_5$ without chain-ladder input",
+    "B5_noCL": r"$B_5$ without explicit CL uplift",
     "B_Shared_eq": r"$B_{\mathrm{Shared, GenNuis}}$ (equal budget)",
     "A4": r"$A_4$",
     "A_Simple": r"$A_{\mathrm{Simple, GenNuis}}$",
@@ -73,7 +73,8 @@ def multiplicity_table() -> None:
         r"\caption{Benjamini-Hochberg control over the full family of pairwise model contrasts "
         r"on recent-14-day $R_t$ WIS (all pairs among the nine estimators; the two declared headline "
         r"endpoints are not adjusted). Two-sided paired bootstrap $p$-values, "
-        r"$B=5{,}000$ stratified resamples shared across contrasts. Only contrasts that do not "
+        r"$B=5{,}000$ paired bootstrap resamples shared across contrasts (stratified by regime on v1; "
+        r"epidemic-clustered across the 13 paired reporting regimes on v2). Only contrasts that do not "
         r"survive at $q<0.05$ are listed; all others are significant.}",
         r"\label{tab:s24_multiplicity}", r"\begin{tabular}{llrrr}", r"\toprule",
         r"Suite & Contrast & Difference & $p$ & $q$ \\", r"\midrule",
@@ -99,9 +100,10 @@ def main() -> None:
              "data with different seeds, which change weight initialisation and batch order only. "
              "Entries are the mean over seeds of the per-arm recent-14-day $R_t$ WIS, with the "
              "standard deviation across seeds in parentheses; "
-             "coverage is the mean $90\\%$ empirical coverage across seeds. The neural arms are "
-             "evaluated without conformal calibration, so that the seed distribution is measured "
-             "on the raw flow; $A_4$ carries the calibration fitted during its training.}",
+             "coverage is the mean $90\\%$ empirical coverage across seeds. Track~B arms are "
+             "evaluated without conformal calibration so that the seed distribution is measured "
+             "on the raw flow; $A_4$ is trained for 50 epochs with its training-time calibration, "
+             "whereas $A_{\\mathrm{Simple, GenNuis}}$ is trained for 35 epochs without calibration.}",
              "\\label{tab:seed_variance}", "\\begin{tabular}{lrrrr}", "\\toprule",
              "Arm & v1 WIS (seed SD) & v1 coverage & v2 WIS (seed SD) & v2 coverage \\\\",
              "\\midrule"]
@@ -121,9 +123,8 @@ def main() -> None:
     lines = ["\\begin{table}[!tbp]", "\\centering", "\\scriptsize",
              "\\caption{Paired contrasts on both suites for each of the five training seeds, with "
              "the across-seed mean and standard deviation. Left arms are sweep checkpoints; right "
-             "arms marked \\emph{shipped} are the released checkpoints, and the remaining right arms "
-             "are sweep checkpoints trained with the same seed. A contrast is sign-stable when all "
-             "five seeds agree.}",
+             "arms are either the fixed $B_2$ baseline or sweep checkpoints trained with the same "
+             "seed. A contrast is sign-stable when all five seeds agree.}",
              "\\label{tab:s23_seed_contrasts}",
              "\\resizebox{\\textwidth}{!}{%",
              "\\begin{tabular}{llrrrrrr}", "\\toprule",

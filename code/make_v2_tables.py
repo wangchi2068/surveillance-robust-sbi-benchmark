@@ -147,7 +147,9 @@ def main() -> None:
              "\\setlength{\\tabcolsep}{3.5pt}",
              "\\caption{Paired regime contrasts on the version-2 suite, by mechanism. "
              "Differences are recent-14-day $R_t$ WIS (first model minus second) with 95\\% "
-             "percentile intervals from 5{,}000 stratified bootstrap resamples over outbreaks. "
+             "percentile intervals from 5{,}000 epidemic-cluster bootstrap resamples over outbreaks "
+             "(sharing latent-epidemic draws across coupled reporting regimes and resampling "
+             "independently within truth-family regimes). "
              "Negative values favour the first model. Each contrast is computed within regime and "
              "then averaged over the regimes of the block, so it is not affected by the "
              "composition of the suite.}",

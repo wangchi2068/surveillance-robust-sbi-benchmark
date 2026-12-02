@@ -2,14 +2,14 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Training-seed variability. Each arm was trained five times on the same data with different seeds, which change weight initialisation and batch order only. Entries are the mean over seeds of the per-arm recent-14-day $R_t$ WIS, with the standard deviation across seeds in parentheses; coverage is the mean $90\%$ empirical coverage across seeds. The neural arms are evaluated without conformal calibration, so that the seed distribution is measured on the raw flow; $A_4$ carries the calibration fitted during its training.}
+\caption{Training-seed variability. Each arm was trained five times on the same data with different seeds, which change weight initialisation and batch order only. Entries are the mean over seeds of the per-arm recent-14-day $R_t$ WIS, with the standard deviation across seeds in parentheses; coverage is the mean $90\%$ empirical coverage across seeds. Track~B arms are evaluated without conformal calibration so that the seed distribution is measured on the raw flow; $A_4$ is trained for 50 epochs with its training-time calibration, whereas $A_{\mathrm{Simple, GenNuis}}$ is trained for 35 epochs without calibration.}
 \label{tab:seed_variance}
 \begin{tabular}{lrrrr}
 \toprule
 Arm & v1 WIS (seed SD) & v1 coverage & v2 WIS (seed SD) & v2 coverage \\
 \midrule
 $B_5$ & 0.0790 (0.0003) & 89.2\% & 0.0703 (0.0004) & 89.0\% \\
-$B_5$ without chain-ladder input & 0.0795 (0.0007) & 89.2\% & 0.0707 (0.0003) & 89.1\% \\
+$B_5$ without explicit CL uplift & 0.0795 (0.0007) & 89.2\% & 0.0707 (0.0003) & 89.1\% \\
 $B_{\mathrm{Shared, GenNuis}}$ (equal budget) & 0.0796 (0.0006) & 89.4\% & 0.0717 (0.0006) & 89.1\% \\
 $A_4$ & 0.0894 (0.0006) & 89.9\% & 0.0883 (0.0012) & 85.8\% \\
 $A_{\mathrm{Simple, GenNuis}}$ & 0.0889 (0.0006) & 88.4\% & 0.0880 (0.0011) & 84.0\% \\

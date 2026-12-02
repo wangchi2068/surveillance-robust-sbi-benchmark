@@ -6,6 +6,7 @@
   "delay_max": 21,
   "npz_path": "benchmark/frozen_suite_700.npz",
   "sha256": "48f32713abb3b59136297e62d2ac22159df949ffede80f210262a89daa266426",
+  "sha256_content": "ed162b84812455a9bcf182f51695f89c8a3081e794b24cd26edef5c2891a276b",
   "acceptance_rates": {
     "R0_WellSpecified": 0.944,
     "R1_DelayDrift": 0.904,

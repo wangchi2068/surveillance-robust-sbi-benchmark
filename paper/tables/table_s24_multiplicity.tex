@@ -2,7 +2,7 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Benjamini-Hochberg control over the full family of pairwise model contrasts on recent-14-day $R_t$ WIS (all pairs among the nine estimators; the two declared headline endpoints are not adjusted). Two-sided paired bootstrap $p$-values, $B=5{,}000$ stratified resamples shared across contrasts. Only contrasts that do not survive at $q<0.05$ are listed; all others are significant.}
+\caption{Benjamini-Hochberg control over the full family of pairwise model contrasts on recent-14-day $R_t$ WIS (all pairs among the nine estimators; the two declared headline endpoints are not adjusted). Two-sided paired bootstrap $p$-values, $B=5{,}000$ paired bootstrap resamples shared across contrasts (stratified by regime on v1; epidemic-clustered across the 13 paired reporting regimes on v2). Only contrasts that do not survive at $q<0.05$ are listed; all others are significant.}
 \label{tab:s24_multiplicity}
 \begin{tabular}{llrrr}
 \toprule
@@ -10,7 +10,12 @@ Suite & Contrast & Difference & $p$ & $q$ \\
 \midrule
 v1 & $A1-A2$ & $-$0.0006 & 0.437 & 0.449 \\
 v1 & $B1-B3$ & +0.0000 & 0.990 & 0.990 \\
-v2 & $B1-B4$ & +0.0045 & 0.154 & 0.154 \\
+v2 & $A2-B1$ & +0.0217 & 0.045 & 0.052 \\
+v2 & $A3-B1$ & +0.0171 & 0.110 & 0.121 \\
+v2 & $A2-B3$ & $-$0.0122 & 0.111 & 0.121 \\
+v2 & $A1-B3$ & $-$0.0100 & 0.199 & 0.211 \\
+v2 & $B2-B5$ & +0.0024 & 0.299 & 0.307 \\
+v2 & $B1-B4$ & +0.0045 & 0.563 & 0.563 \\
 \bottomrule
 \end{tabular}
 \end{table}
